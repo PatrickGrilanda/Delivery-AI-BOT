@@ -118,18 +118,42 @@ cd crewai-delivery-assistant
 2. Configure as variáveis de ambiente:
 ```bash
 cp .env.example .env
-# Edite o arquivo .env e adicione sua OPENAI_API_KEY
 ```
 
-3. Inicie o projeto:
+3. Edite o arquivo `.env` com suas configurações (veja detalhes abaixo)
+
+4. Inicie o projeto:
 ```bash
 make up
 ```
 
-4. Acesse no navegador:
+5. Acesse no navegador:
 ```
 http://localhost:9700
 ```
+
+### Variáveis de Ambiente (.env)
+
+| Variável | Obrigatória | Descrição |
+|----------|-------------|-----------|
+| `SECRET_KEY` | Sim | Chave secreta do Django para segurança |
+| `DEBUG` | Não | Modo debug (`true` para desenvolvimento) |
+| `ALLOWED_HOSTS` | Não | Hosts permitidos (use `*` para desenvolvimento) |
+| `OPENAI_API_KEY` | **Sim** | Sua chave da API OpenAI |
+| `LLM_PROVIDER` | Não | Provider do LLM (`openai` por padrão) |
+| `DEFAULT_CHAT_MODEL` | Não | Modelo para chat (`gpt-4o-mini` por padrão) |
+| `DEFAULT_FLOW_MODEL` | Não | Modelo para workflow (`gpt-4o-mini` por padrão) |
+| `PUBLIC_BASE_URL` | Não | URL base pública (deixe vazio para localhost) |
+| `SQLITE_PATH` | Não | Caminho do banco SQLite |
+
+**Exemplo de `.env` mínimo:**
+```env
+SECRET_KEY=minha-chave-secreta-muito-segura
+DEBUG=true
+OPENAI_API_KEY=sk-sua-chave-openai-aqui
+```
+
+> **Importante**: A `OPENAI_API_KEY` é obrigatória para o funcionamento do chat e do workflow de pedidos. Você pode obter uma chave em [platform.openai.com](https://platform.openai.com/api-keys).
 
 ### Comandos Disponíveis
 

@@ -38,5 +38,9 @@ def backoffice_ai_page(request):
     return render(request, "backoffice_ai.html", _base_context())
 
 
-def workflow_demo(request):
+def orders_page(request):
+    return render(request, "orders.html", _base_context())
+
+
+def pipeline_page(request):
     return render(request, "workflow_demo.html", _base_context())

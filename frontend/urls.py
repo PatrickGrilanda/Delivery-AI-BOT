@@ -11,5 +11,8 @@ urlpatterns = [
     path("tracking", views.tracking, name="tracking"),
     path("chat-ui", views.chat_page, name="chat-ui"),
     path("backoffice/ai", views.backoffice_ai_page, name="backoffice-ai"),
-    path("acompanhamento", views.workflow_demo, name="acompanhamento"),
+    path("pedidos", views.orders_page, name="pedidos"),
+    path("pipeline", views.pipeline_page, name="pipeline"),
+    # Redirect antigo para compatibilidade
+    path("acompanhamento", views.pipeline_page, name="acompanhamento"),
 ]

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Acompanhamento do Pedido{% endblock %}
+{% block title %}Pipeline de Processamento{% endblock %}
 {% block content %}
 <div class="container py-4">
 <section class="tracking-page">
@@ -7,8 +7,15 @@
   <div class="status-header mb-4">
     <div class="row align-items-center">
       <div class="col">
-        <h4 class="mb-1">Pedido <span id="order-id-display" class="text-primary">#-</span></h4>
-        <div id="order-summary" class="text-muted small">Selecione um pedido para acompanhar</div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <a href="/pedidos" class="btn btn-sm btn-outline-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </a>
+          <h4 class="mb-0">Pipeline <span id="order-id-display" class="text-primary">#-</span></h4>
+        </div>
+        <div id="order-summary" class="text-muted small ms-4 ps-3">Selecione um pedido para acompanhar</div>
       </div>
       <div class="col-auto">
         <div id="status-badge">
