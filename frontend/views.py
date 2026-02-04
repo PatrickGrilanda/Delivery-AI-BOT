@@ -1,0 +1,42 @@
+from django.conf import settings
+from django.shortcuts import render
+
+
+def _base_context():
+    return {"public_base_url": settings.PUBLIC_BASE_URL}
+
+
+def home(request):
+    return render(request, "home.html", _base_context())
+
+
+def signup(request):
+    return render(request, "signup.html", _base_context())
+
+
+def products(request):
+    return render(request, "products.html", _base_context())
+
+
+def cart(request):
+    return render(request, "cart.html", _base_context())
+
+
+def checkout(request):
+    return render(request, "checkout.html", _base_context())
+
+
+def tracking(request):
+    return render(request, "tracking.html", _base_context())
+
+
+def chat_page(request):
+    return render(request, "chat.html", _base_context())
+
+
+def backoffice_ai_page(request):
+    return render(request, "backoffice_ai.html", _base_context())
+
+
+def workflow_demo(request):
+    return render(request, "workflow_demo.html", _base_context())

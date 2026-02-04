@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Backoffice IA{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card-lift p-4">
+        <h2>Backoffice - Modelos de IA</h2>
+        <p class="muted">Configure os modelos usados pelo chat e pelos flows.</p>
+
+        <div id="message" class="alert d-none"></div>
+
+        <form id="config-form">
+          <div class="mb-3">
+            <label class="form-label">Modelo do Chat</label>
+            <input class="form-control" id="chat-model" name="chat_model" placeholder="gpt-4o-mini" />
+            <small class="text-muted">Modelo usado para responder mensagens do chatbot.</small>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Modelo dos Flows</label>
+            <input class="form-control" id="flow-model" name="flow_model" placeholder="gpt-4o-mini" />
+            <small class="text-muted">Modelo usado pelos flows CrewAI.</small>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Salvar</button>
+            <button class="btn btn-outline-secondary" type="button" onclick="loadConfig()">Recarregar</button>
+          </div>
+        </form>
+
+        <div class="mt-4 pt-3 border-top">
+          <h5>Ultima atualizacao</h5>
+          <p class="text-muted" id="last-update">-</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+function showMessage(text, isError = false) {
+  const msg = document.getElementById('message');
+  msg.textContent = text;
+  msg.className = `alert ${isError ? 'alert-danger' : 'alert-success'}`;
+}
+
+async function loadConfig() {
+  try {
+    const res = await fetch(`${BASE}/api/admin/ai-config`);
+    if (!res.ok) throw new Error('Erro ao carregar config.');
+
+    const config = await res.json();
+    document.getElementById('chat-model').value = config.chat_model || '';
+    document.getElementById('flow-model').value = config.flow_model || '';
+
+    if (config.updated_at) {
+      document.getElementById('last-update').textContent =
+        new Date(config.updated_at).toLocaleString('pt-BR');
+    }
+
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+}
+
+document.getElementById('config-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const data = {
+    chat_model: document.getElementById('chat-model').value,
+    flow_model: document.getElementById('flow-model').value
+  };
+
+  try {
+    const res = await fetch(`${BASE}/api/admin/ai-config`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.detail || 'Erro ao salvar.');
+    }
+
+    const config = await res.json();
+    showMessage('Configuracao salva com sucesso!');
+
+    if (config.updated_at) {
+      document.getElementById('last-update').textContent =
+        new Date(config.updated_at).toLocaleString('pt-BR');
+    }
+
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+});
+
+// Load on start
+loadConfig();
+</script>
+{% endblock %}

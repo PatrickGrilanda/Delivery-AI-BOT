@@ -1,0 +1,951 @@
+{% extends "base.html" %}
+{% block title %}Acompanhamento do Pedido{% endblock %}
+{% block content %}
+<div class="container py-4">
+<section class="tracking-page">
+  <!-- Header com Status Principal -->
+  <div class="status-header mb-4">
+    <div class="row align-items-center">
+      <div class="col">
+        <h4 class="mb-1">Pedido <span id="order-id-display" class="text-primary">#-</span></h4>
+        <div id="order-summary" class="text-muted small">Selecione um pedido para acompanhar</div>
+      </div>
+      <div class="col-auto">
+        <div id="status-badge">
+          <span class="badge bg-secondary fs-6 px-3 py-2">Aguardando</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controles -->
+  <div class="controls-bar mb-4">
+    <div class="row g-2 align-items-center">
+      <div class="col-12 col-md-6 col-lg-4">
+        <select class="form-select" id="order-select" onchange="selectOrder()">
+          <option value="">Carregando pedidos...</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <button class="btn btn-primary w-100" id="start-btn" onclick="startWorkflow()">
+          <span id="btn-text">🚀 Iniciar</span>
+        </button>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <button class="btn btn-outline-secondary w-100" onclick="createAndProcess()">
+          ➕ Novo Pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Bar Global -->
+  <div class="global-progress mb-4">
+    <div class="d-flex justify-content-between mb-2">
+      <span class="fw-medium" id="progress-label">Aguardando início...</span>
+      <span class="text-muted" id="progress-text">0%</span>
+    </div>
+    <div class="progress" style="height: 12px; border-radius: 6px;">
+      <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" id="progress-bar" style="width: 0%;"></div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Coluna Principal: Pipeline + Timeline -->
+    <div class="col-lg-7">
+      <!-- Pipeline Visual -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+          <h5 class="mb-0">🤖 Pipeline de Processamento</h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="pipeline-horizontal">
+            <div class="pipeline-track">
+              <div class="pipeline-progress" id="pipeline-progress"></div>
+            </div>
+            <div class="pipeline-steps">
+              <div class="pipeline-step" id="step-1" data-step="1">
+                <div class="step-dot">
+                  <span class="step-icon">📋</span>
+                </div>
+                <div class="step-label">Recebido</div>
+              </div>
+              <div class="pipeline-step" id="step-2" data-step="2">
+                <div class="step-dot">
+                  <span class="step-icon">✅</span>
+                </div>
+                <div class="step-label">Confirmado</div>
+              </div>
+              <div class="pipeline-step" id="step-3" data-step="3">
+                <div class="step-dot">
+                  <span class="step-icon">👨‍🍳</span>
+                </div>
+                <div class="step-label">Preparo</div>
+              </div>
+              <div class="pipeline-step" id="step-4" data-step="4">
+                <div class="step-dot">
+                  <span class="step-icon">🍽️</span>
+                </div>
+                <div class="step-label">Pronto</div>
+              </div>
+              <div class="pipeline-step" id="step-5" data-step="5">
+                <div class="step-dot">
+                  <span class="step-icon">🚴</span>
+                </div>
+                <div class="step-label">Entrega</div>
+              </div>
+              <div class="pipeline-step" id="step-6" data-step="6">
+                <div class="step-dot">
+                  <span class="step-icon">🎉</span>
+                </div>
+                <div class="step-label">Entregue</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notificações em Tabs -->
+      <div class="card shadow-sm">
+        <div class="card-header bg-white p-0">
+          <ul class="nav nav-tabs card-header-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-user" type="button">
+                📱 Para Você <span class="badge bg-primary ms-1" id="user-count">0</span>
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-restaurant" type="button">
+                🏪 Restaurante <span class="badge bg-secondary ms-1" id="restaurant-count">0</span>
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-debug" type="button">
+                🔧 Debug
+              </button>
+            </li>
+          </ul>
+        </div>
+        <div class="card-body p-0">
+          <div class="tab-content">
+            <!-- Tab: Notificações do Usuário -->
+            <div class="tab-pane fade show active" id="tab-user" role="tabpanel">
+              <div class="notifications-feed" id="notifications-user">
+                <div class="notification-empty">
+                  <div class="empty-icon">📱</div>
+                  <p>Suas notificações aparecerão aqui</p>
+                </div>
+              </div>
+            </div>
+            <!-- Tab: Notificações do Restaurante -->
+            <div class="tab-pane fade" id="tab-restaurant" role="tabpanel">
+              <div class="notifications-feed" id="notifications-restaurant">
+                <div class="notification-empty">
+                  <div class="empty-icon">🏪</div>
+                  <p>Notificações internas do restaurante</p>
+                </div>
+              </div>
+            </div>
+            <!-- Tab: Debug -->
+            <div class="tab-pane fade" id="tab-debug" role="tabpanel">
+              <div class="debug-console" id="debug-log">
+                <div class="debug-entry info">[Sistema] Aguardando...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Coluna Lateral: Detalhes + Avaliação -->
+    <div class="col-lg-5">
+      <!-- Detalhes do Pedido -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+          <h5 class="mb-0">📦 Detalhes do Pedido</h5>
+        </div>
+        <div class="card-body" id="order-details">
+          <div class="text-center text-muted py-4">
+            <div class="mb-2" style="font-size: 2rem;">🛒</div>
+            <p>Selecione um pedido para ver os detalhes</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card de Avaliação (aparece após entrega) -->
+      <div class="card shadow-sm d-none" id="rating-card">
+        <div class="card-header bg-success text-white py-3">
+          <h5 class="mb-0">⭐ Avalie seu Pedido</h5>
+        </div>
+        <div class="card-body text-center">
+          <p class="mb-3">Como foi sua experiência?</p>
+          <div class="rating-stars mb-3">
+            <span class="star" data-rating="1">★</span>
+            <span class="star" data-rating="2">★</span>
+            <span class="star" data-rating="3">★</span>
+            <span class="star" data-rating="4">★</span>
+            <span class="star" data-rating="5">★</span>
+          </div>
+          <button class="btn btn-success w-100" onclick="submitRating()">
+            Enviar Avaliação
+          </button>
+        </div>
+      </div>
+
+      <!-- Card de Sucesso da Avaliação -->
+      <div class="card shadow-sm border-success d-none" id="rating-success">
+        <div class="card-body text-center py-4">
+          <div style="font-size: 3rem;">💚</div>
+          <h5 class="mt-2">Obrigado!</h5>
+          <p class="text-muted mb-0">Sua avaliação foi enviada com sucesso.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<style>
+/* Status Header */
+.status-header {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  padding: 1.25rem 1.5rem;
+  border-radius: 12px;
+  border: 1px solid #dee2e6;
+}
+
+/* Controls */
+.controls-bar {
+  background: white;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+/* Global Progress */
+.global-progress {
+  background: white;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+/* Pipeline Horizontal */
+.pipeline-horizontal {
+  padding: 2rem 1rem;
+  position: relative;
+}
+
+.pipeline-track {
+  position: absolute;
+  top: 50%;
+  left: 8%;
+  right: 8%;
+  height: 4px;
+  background: #e9ecef;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  z-index: 1;
+}
+
+.pipeline-progress {
+  height: 100%;
+  background: linear-gradient(90deg, #198754, #20c997);
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.5s ease;
+}
+
+.pipeline-steps {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+}
+
+.pipeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.step-dot {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: white;
+  border: 3px solid #dee2e6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.step-icon {
+  font-size: 1.25rem;
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+}
+
+.step-label {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: #6c757d;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Pipeline States */
+.pipeline-step.active .step-dot {
+  border-color: #ffc107;
+  background: #fff3cd;
+  animation: pulse 1.5s infinite;
+}
+
+.pipeline-step.active .step-icon {
+  opacity: 1;
+}
+
+.pipeline-step.active .step-label {
+  color: #856404;
+  font-weight: 600;
+}
+
+.pipeline-step.completed .step-dot {
+  border-color: #198754;
+  background: #d1e7dd;
+}
+
+.pipeline-step.completed .step-icon {
+  opacity: 1;
+}
+
+.pipeline-step.completed .step-label {
+  color: #198754;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* Notifications Feed */
+.notifications-feed {
+  height: 350px;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+.notification-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: #6c757d;
+}
+
+.notification-empty .empty-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Notification Items */
+.notification {
+  padding: 0.875rem 1rem;
+  border-radius: 12px;
+  margin-bottom: 0.75rem;
+  animation: slideUp 0.3s ease;
+}
+
+/* User Notifications */
+.notification.user {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border-left: 4px solid #2196f3;
+}
+
+.notification.user.received { border-left-color: #4caf50; }
+.notification.user.confirmed { border-left-color: #2196f3; }
+.notification.user.preparing { border-left-color: #ff9800; }
+.notification.user.ready { border-left-color: #00bcd4; }
+.notification.user.delivering { border-left-color: #9c27b0; }
+.notification.user.delivered {
+  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+  border-left-color: #4caf50;
+}
+.notification.user.error {
+  background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+  border-left-color: #f44336;
+}
+
+/* Restaurant Notifications */
+.notification.restaurant {
+  background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+  border-left: 4px solid #ff9800;
+}
+
+.notification.restaurant.recepcionista { border-left-color: #ffc107; }
+.notification.restaurant.cozinha { border-left-color: #ff5722; }
+.notification.restaurant.entregador { border-left-color: #ff9800; }
+
+.notification-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.notification-icon {
+  font-size: 1.1rem;
+}
+
+.notification-agent {
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: #495057;
+}
+
+.notification-time {
+  font-size: 0.7rem;
+  color: #868e96;
+  margin-left: auto;
+}
+
+.notification-message {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #212529;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Debug Console */
+.debug-console {
+  height: 350px;
+  overflow-y: auto;
+  background: #1a1a2e;
+  padding: 1rem;
+  font-family: 'Monaco', 'Consolas', monospace;
+  font-size: 0.75rem;
+}
+
+.debug-entry {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.debug-entry.info { color: #4ade80; }
+.debug-entry.warning { color: #fbbf24; }
+.debug-entry.error { color: #f87171; }
+.debug-entry.agent { color: #60a5fa; }
+
+/* Rating Stars */
+.rating-stars {
+  font-size: 2.5rem;
+  color: #dee2e6;
+  cursor: pointer;
+  letter-spacing: 0.25rem;
+}
+
+.rating-stars .star:hover,
+.rating-stars .star.active {
+  color: #ffc107;
+  text-shadow: 0 0 10px rgba(255, 193, 7, 0.5);
+}
+
+/* Order Details */
+#order-details .detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f1f3f4;
+}
+
+#order-details .detail-row:last-child {
+  border-bottom: none;
+}
+
+#order-details .detail-label {
+  color: #6c757d;
+  font-size: 0.875rem;
+}
+
+#order-details .detail-value {
+  font-weight: 500;
+}
+
+/* Cards */
+.card {
+  border: none;
+  border-radius: 12px;
+}
+
+.card-header {
+  border-bottom: 1px solid #f1f3f4;
+  border-radius: 12px 12px 0 0 !important;
+}
+
+/* Nav Tabs */
+.nav-tabs {
+  border-bottom: none;
+}
+
+.nav-tabs .nav-link {
+  border: none;
+  color: #6c757d;
+  padding: 1rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.nav-tabs .nav-link.active {
+  color: #0d6efd;
+  border-bottom: 2px solid #0d6efd;
+  background: transparent;
+}
+
+.nav-tabs .nav-link:hover:not(.active) {
+  color: #495057;
+  border-color: transparent;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+  .pipeline-horizontal {
+    padding: 1.5rem 0.5rem;
+  }
+
+  .step-dot {
+    width: 40px;
+    height: 40px;
+  }
+
+  .step-icon {
+    font-size: 1rem;
+  }
+
+  .step-label {
+    font-size: 0.65rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .status-header {
+    text-align: center;
+  }
+
+  .status-header .row {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .pipeline-track {
+    display: none;
+  }
+
+  .pipeline-steps {
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+  }
+
+  .pipeline-step {
+    flex: 0 0 30%;
+  }
+
+  .notifications-feed {
+    height: 300px;
+  }
+}
+</style>
+
+<script>
+let currentOrderId = null;
+let selectedRating = 0;
+let customerName = 'Cliente';
+let userNotifCount = 0;
+let restaurantNotifCount = 0;
+
+// Debug
+function debugLog(message, type = 'info') {
+  const log = document.getElementById('debug-log');
+  const time = new Date().toLocaleTimeString('pt-BR');
+  const entry = document.createElement('div');
+  entry.className = `debug-entry ${type}`;
+  entry.textContent = `[${time}] ${message}`;
+  log.appendChild(entry);
+  log.scrollTop = log.scrollHeight;
+}
+
+// Notificação para RESTAURANTE
+function addRestaurantNotification(icon, agent, message) {
+  const feed = document.getElementById('notifications-restaurant');
+  const empty = feed.querySelector('.notification-empty');
+  if (empty) empty.remove();
+
+  const time = new Date().toLocaleTimeString('pt-BR');
+
+  let agentClass = '';
+  if (agent) {
+    const a = agent.toLowerCase();
+    if (a.includes('recepcionista')) agentClass = 'recepcionista';
+    else if (a.includes('cozinha') || a.includes('chef')) agentClass = 'cozinha';
+    else if (a.includes('entregador')) agentClass = 'entregador';
+  }
+
+  const notif = document.createElement('div');
+  notif.className = `notification restaurant ${agentClass}`;
+  notif.innerHTML = `
+    <div class="notification-header">
+      <span class="notification-icon">${icon}</span>
+      <span class="notification-agent">${agent || 'Sistema'}</span>
+      <span class="notification-time">${time}</span>
+    </div>
+    <div class="notification-message">${message}</div>
+  `;
+
+  feed.insertBefore(notif, feed.firstChild);
+  restaurantNotifCount++;
+  document.getElementById('restaurant-count').textContent = restaurantNotifCount;
+}
+
+// Notificação para USUÁRIO
+function addUserNotification(icon, message, status = null) {
+  const feed = document.getElementById('notifications-user');
+  const empty = feed.querySelector('.notification-empty');
+  if (empty) empty.remove();
+
+  const time = new Date().toLocaleTimeString('pt-BR');
+
+  const notif = document.createElement('div');
+  notif.className = `notification user ${status || ''}`;
+  notif.innerHTML = `
+    <div class="notification-header">
+      <span class="notification-icon">${icon}</span>
+      <span class="notification-time">${time}</span>
+    </div>
+    <div class="notification-message">${message}</div>
+  `;
+
+  feed.insertBefore(notif, feed.firstChild);
+  userNotifCount++;
+  document.getElementById('user-count').textContent = userNotifCount;
+}
+
+function clearNotifications() {
+  document.getElementById('notifications-restaurant').innerHTML = `
+    <div class="notification-empty">
+      <div class="empty-icon">🏪</div>
+      <p>Notificações internas do restaurante</p>
+    </div>
+  `;
+  document.getElementById('notifications-user').innerHTML = `
+    <div class="notification-empty">
+      <div class="empty-icon">📱</div>
+      <p>Suas notificações aparecerão aqui</p>
+    </div>
+  `;
+  userNotifCount = 0;
+  restaurantNotifCount = 0;
+  document.getElementById('user-count').textContent = '0';
+  document.getElementById('restaurant-count').textContent = '0';
+}
+
+// Load orders
+async function loadOrders() {
+  try {
+    const res = await fetch(`${BASE}/api/orders`);
+    const orders = await res.json();
+    const select = document.getElementById('order-select');
+
+    if (orders.length === 0) {
+      select.innerHTML = '<option value="">Nenhum pedido encontrado</option>';
+      return;
+    }
+
+    select.innerHTML = '<option value="">Selecione um pedido...</option>' +
+      orders.map(o => `<option value="${o.id}">#${o.id} - R$ ${parseFloat(o.total).toFixed(2)}</option>`).join('');
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const orderIdFromUrl = urlParams.get('order_id');
+    if (orderIdFromUrl) {
+      select.value = orderIdFromUrl;
+      await selectOrder();
+
+      // auto=1 significa que o workflow já foi iniciado automaticamente
+      // Apenas conectar ao SSE global para acompanhar
+      if (urlParams.get('auto') === '1') {
+        setTimeout(() => {
+          if (typeof connectGlobalSSE === 'function') {
+            connectGlobalSSE(parseInt(orderIdFromUrl));
+          }
+          const btn = document.getElementById('start-btn');
+          btn.disabled = true;
+          document.getElementById('btn-text').textContent = '⏳ Processando...';
+          debugLog('Conectando ao workflow em andamento...', 'info');
+        }, 500);
+      }
+    }
+  } catch (err) {
+    debugLog(`Erro ao carregar pedidos: ${err.message}`, 'error');
+  }
+}
+
+// Select order
+async function selectOrder() {
+  const orderId = document.getElementById('order-select').value;
+  if (!orderId) return;
+
+  currentOrderId = parseInt(orderId);
+  document.getElementById('order-id-display').textContent = `#${orderId}`;
+
+  try {
+    const res = await fetch(`${BASE}/api/orders/${orderId}`);
+    const order = await res.json();
+
+    const custRes = await fetch(`${BASE}/api/customers/${order.customer}`);
+    const customer = await custRes.json();
+    customerName = customer.name;
+
+    document.getElementById('order-summary').textContent = `${customerName} • ${order.items.length} item(s) • R$ ${parseFloat(order.total).toFixed(2)}`;
+
+    // Detalhes do pedido
+    let itemsHtml = order.items.map(item =>
+      `<div class="detail-row">
+        <span class="detail-label">${item.quantity}x ${item.product_name}</span>
+        <span class="detail-value">R$ ${parseFloat(item.unit_price).toFixed(2)}</span>
+      </div>`
+    ).join('');
+
+    document.getElementById('order-details').innerHTML = `
+      <div class="detail-row">
+        <span class="detail-label">Cliente</span>
+        <span class="detail-value">${customerName}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Status</span>
+        <span class="detail-value text-capitalize">${order.status}</span>
+      </div>
+      ${itemsHtml}
+      <div class="detail-row">
+        <span class="detail-label fw-bold">Total</span>
+        <span class="detail-value fw-bold text-success">R$ ${parseFloat(order.total).toFixed(2)}</span>
+      </div>
+    `;
+
+    updateStatusBadge(order.status);
+    debugLog(`Pedido #${orderId} selecionado`, 'info');
+  } catch (err) {
+    debugLog(`Erro: ${err.message}`, 'error');
+  }
+}
+
+function updateStatusBadge(status) {
+  const badges = {
+    created: { text: 'Criado', class: 'bg-secondary' },
+    received: { text: 'Recebido', class: 'bg-info' },
+    confirmed: { text: 'Confirmado', class: 'bg-primary' },
+    preparing: { text: 'Em Preparo', class: 'bg-warning text-dark' },
+    ready: { text: 'Pronto', class: 'bg-info' },
+    delivering: { text: 'A Caminho', class: 'bg-purple' },
+    delivered: { text: 'Entregue', class: 'bg-success' },
+  };
+  const badge = badges[status] || { text: status, class: 'bg-secondary' };
+  document.getElementById('status-badge').innerHTML = `<span class="badge ${badge.class} fs-6 px-3 py-2">${badge.text}</span>`;
+}
+
+// Create and process
+async function createAndProcess() {
+  try {
+    debugLog('Criando novo pedido...', 'info');
+    document.getElementById('start-btn').disabled = true;
+
+    const res = await fetch(`${BASE}/api/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customer: 1,
+        items: [
+          { product_id: 1, quantity: 1 },
+          { product_id: 2, quantity: 1 },
+        ]
+      })
+    });
+
+    const order = await res.json();
+    debugLog(`Pedido #${order.id} criado!`, 'info');
+
+    await loadOrders();
+    document.getElementById('order-select').value = order.id;
+    await selectOrder();
+
+    setTimeout(startWorkflow, 500);
+  } catch (err) {
+    debugLog(`Erro: ${err.message}`, 'error');
+    document.getElementById('start-btn').disabled = false;
+  }
+}
+
+// Reset pipeline
+function resetPipeline() {
+  for (let i = 1; i <= 6; i++) {
+    const step = document.getElementById(`step-${i}`);
+    step.classList.remove('active', 'completed');
+  }
+  document.getElementById('pipeline-progress').style.width = '0%';
+  document.getElementById('progress-bar').style.width = '0%';
+  document.getElementById('progress-text').textContent = '0%';
+  document.getElementById('progress-label').textContent = 'Aguardando início...';
+  document.getElementById('rating-card').classList.add('d-none');
+  document.getElementById('rating-success').classList.add('d-none');
+}
+
+// Update step
+function updateStep(stepNum, status) {
+  const step = document.getElementById(`step-${stepNum}`);
+  if (!step) return;
+
+  const labels = ['', 'Recebendo pedido...', 'Confirmando...', 'Preparando...', 'Finalizando...', 'Entregando...', 'Entregue!'];
+
+  step.classList.remove('active', 'completed');
+
+  if (status === 'active') {
+    step.classList.add('active');
+    document.getElementById('progress-label').textContent = labels[stepNum] || 'Processando...';
+  } else if (status === 'completed') {
+    step.classList.add('completed');
+
+    const progress = (stepNum / 6) * 100;
+    document.getElementById('pipeline-progress').style.width = `${progress}%`;
+    document.getElementById('progress-bar').style.width = `${progress}%`;
+    document.getElementById('progress-text').textContent = `${Math.round(progress)}%`;
+
+    if (stepNum === 6) {
+      document.getElementById('progress-label').textContent = 'Pedido entregue com sucesso!';
+    }
+  }
+}
+
+// SSE é gerenciado pelo sistema global (base.html)
+// Os eventos são recebidos via window.addEventListener
+
+// Start workflow
+async function startWorkflow() {
+  if (!currentOrderId) {
+    alert('Selecione um pedido primeiro!');
+    return;
+  }
+
+  const btn = document.getElementById('start-btn');
+  btn.disabled = true;
+  document.getElementById('btn-text').textContent = '⏳ Processando...';
+
+  resetPipeline();
+  clearNotifications();
+
+  debugLog(`Iniciando workflow #${currentOrderId}`, 'warning');
+
+  // Ativar o pedido no sistema global de SSE (base.html)
+  if (typeof connectGlobalSSE === 'function') {
+    connectGlobalSSE(currentOrderId);
+  }
+
+  fetch(`${BASE}/api/delivery/workflow`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ order_id: currentOrderId })
+  });
+}
+
+// Rating
+document.querySelectorAll('.star').forEach(star => {
+  star.addEventListener('click', function() {
+    selectedRating = parseInt(this.dataset.rating);
+    document.querySelectorAll('.star').forEach((s, i) => {
+      s.classList.toggle('active', i < selectedRating);
+    });
+  });
+});
+
+function submitRating() {
+  if (selectedRating === 0) {
+    alert('Selecione uma avaliação!');
+    return;
+  }
+
+  addUserNotification('⭐', `Obrigado pela avaliação de ${selectedRating} estrela(s)!`, 'success');
+  addRestaurantNotification('⭐', 'Sistema', `Cliente avaliou pedido #${currentOrderId} com ${selectedRating} estrelas`);
+
+  document.getElementById('rating-card').classList.add('d-none');
+  document.getElementById('rating-success').classList.remove('d-none');
+}
+
+// Listen to global SSE events (disparados pelo base.html)
+window.addEventListener('orderUpdate', (e) => {
+  const data = e.detail;
+  if (data.orderId === currentOrderId || !currentOrderId) {
+    addUserNotification(data.icon || '📱', data.detail || data.message, data.status);
+    if (data.status) updateStatusBadge(data.status);
+    // Atualizar step ativo
+    if (data.step) updateStep(data.step, 'active');
+  }
+});
+
+window.addEventListener('stepCompleted', (e) => {
+  const data = e.detail;
+  if (data.orderId === currentOrderId || !currentOrderId) {
+    updateStep(data.step, 'completed');
+    if (data.status) updateStatusBadge(data.status);
+  }
+});
+
+window.addEventListener('workflowCompleted', (e) => {
+  if (e.detail.orderId === currentOrderId || !currentOrderId) {
+    document.getElementById('rating-card').classList.remove('d-none');
+    document.getElementById('start-btn').disabled = false;
+    document.getElementById('btn-text').textContent = '🔄 Reiniciar';
+    updateStatusBadge('delivered');
+    debugLog('Workflow concluído!', 'info');
+  }
+});
+
+// Listener para notificações do restaurante
+window.addEventListener('restaurantNotification', (e) => {
+  const data = e.detail;
+  if (data.orderId === currentOrderId || !currentOrderId) {
+    addRestaurantNotification(data.icon, data.agent, data.message);
+    if (data.step) updateStep(data.step, 'active');
+  }
+});
+
+// Listener para início do workflow
+window.addEventListener('workflowStarted', (e) => {
+  if (e.detail.orderId === currentOrderId || !currentOrderId) {
+    debugLog('Workflow iniciado via SSE global', 'info');
+  }
+});
+
+// Listener para erros do workflow
+window.addEventListener('workflowError', (e) => {
+  const data = e.detail;
+  if (data.orderId === currentOrderId || !currentOrderId) {
+    addRestaurantNotification('❌', 'Sistema', data.message || 'Erro no workflow');
+    addUserNotification('😔', data.message || 'Erro no workflow', 'error');
+    document.getElementById('start-btn').disabled = false;
+    document.getElementById('btn-text').textContent = '🚀 Iniciar';
+    debugLog('Workflow com erro', 'error');
+  }
+});
+
+// Init
+loadOrders();
+debugLog('Sistema inicializado', 'info');
+
+// Check if there's an active order from global SSE
+if (activeOrderId && !currentOrderId) {
+  debugLog(`Pedido ativo detectado: #${activeOrderId}`, 'info');
+}
+</script>
+{% endblock %}

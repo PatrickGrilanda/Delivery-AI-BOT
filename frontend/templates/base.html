@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ea1d2c" />
+    <title>{% block title %}Delivery AI{% endblock %}</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Global BASE URL -->
+    <script>const BASE = '{{ public_base_url }}' || '';</script>
+    <style>
+      :root {
+        --primary: #ea1d2c;
+        --primary-dark: #c4161f;
+        --secondary: #3e3e3e;
+        --background: #f7f7f7;
+        --card: #ffffff;
+        --text: #3e3e3e;
+        --text-light: #717171;
+        --border: #e8e8e8;
+        --success: #50a773;
+        --warning: #ffba00;
+      }
+
+      * {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      body {
+        background: var(--background);
+        color: var(--text);
+        padding-bottom: 80px;
+      }
+
+      /* ===== NAVBAR ===== */
+      .navbar {
+        background: var(--card);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        padding: 0.75rem 0;
+      }
+
+      .navbar-brand {
+        font-weight: 800;
+        font-size: 1.5rem;
+        color: var(--primary) !important;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .navbar-brand img, .navbar-brand svg {
+        height: 32px;
+      }
+
+      .nav-link {
+        color: var(--text) !important;
+        font-weight: 500;
+        padding: 0.5rem 1rem !important;
+        border-radius: 8px;
+        transition: all 0.2s;
+      }
+
+      .nav-link:hover {
+        background: var(--background);
+        color: var(--primary) !important;
+      }
+
+      .nav-link.active {
+        color: var(--primary) !important;
+      }
+
+      /* ===== CARDS ===== */
+      .card {
+        background: var(--card);
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        overflow: hidden;
+        transition: all 0.2s;
+      }
+
+      .card:hover {
+        box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      }
+
+      .card-product {
+        cursor: pointer;
+      }
+
+      .card-product .card-img-top {
+        height: 160px;
+        object-fit: cover;
+      }
+
+      .card-product .card-body {
+        padding: 1rem;
+      }
+
+      .card-product .product-name {
+        font-weight: 600;
+        font-size: 1rem;
+        color: var(--text);
+        margin-bottom: 0.25rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .card-product .product-desc {
+        font-size: 0.85rem;
+        color: var(--text-light);
+        margin-bottom: 0.75rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .card-product .product-price {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--success);
+      }
+
+      /* ===== BUTTONS ===== */
+      .btn-primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        transition: all 0.2s;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-dark);
+        border-color: var(--primary-dark);
+        transform: translateY(-1px);
+      }
+
+      .btn-outline-primary {
+        color: var(--primary);
+        border-color: var(--primary);
+        font-weight: 600;
+        border-radius: 8px;
+      }
+
+      .btn-outline-primary:hover {
+        background: var(--primary);
+        border-color: var(--primary);
+      }
+
+      .btn-add {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+
+      /* ===== BADGES ===== */
+      .badge-category {
+        background: var(--background);
+        color: var(--text);
+        font-weight: 500;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        border: 1px solid var(--border);
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+
+      .badge-category:hover, .badge-category.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+      }
+
+      .badge-status {
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.75rem;
+      }
+
+      /* ===== SECTIONS ===== */
+      .section-title {
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: var(--text);
+        margin-bottom: 1rem;
+      }
+
+      /* ===== SEARCH ===== */
+      .search-box {
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .search-box input {
+        border: none;
+        background: transparent;
+        flex: 1;
+        font-size: 1rem;
+        outline: none;
+      }
+
+      .search-box svg {
+        color: var(--text-light);
+      }
+
+      /* ===== CART BADGE ===== */
+      .cart-badge {
+        position: relative;
+      }
+
+      .cart-badge .badge {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: var(--primary);
+        color: white;
+        font-size: 0.7rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 10px;
+        font-weight: 700;
+      }
+
+      /* ===== BOTTOM NAV (Mobile) ===== */
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--card);
+        box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+        display: none;
+        justify-content: space-around;
+        padding: 0.5rem 0;
+        z-index: 1000;
+      }
+
+      .bottom-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-decoration: none;
+        color: var(--text-light);
+        font-size: 0.7rem;
+        font-weight: 500;
+        padding: 0.5rem;
+        gap: 0.25rem;
+      }
+
+      .bottom-nav a.active {
+        color: var(--primary);
+      }
+
+      .bottom-nav svg {
+        width: 24px;
+        height: 24px;
+      }
+
+      @media (max-width: 768px) {
+        .bottom-nav {
+          display: flex;
+        }
+        .navbar .navbar-nav {
+          display: none !important;
+        }
+        body {
+          padding-bottom: 100px;
+        }
+      }
+
+      /* ===== UTILITIES ===== */
+      .text-primary { color: var(--primary) !important; }
+      .bg-primary { background: var(--primary) !important; }
+      .text-muted { color: var(--text-light) !important; }
+
+      .price {
+        font-weight: 700;
+        color: var(--success);
+      }
+
+      .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 1rem 0;
+      }
+
+      /* ===== ANIMATIONS ===== */
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.3s ease;
+      }
+
+      /* ===== TOAST ===== */
+      .toast-container {
+        position: fixed;
+        bottom: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+      }
+
+      .toast-custom {
+        background: var(--secondary);
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 500;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        display: none;
+        align-items: flex-start;
+        gap: 0.75rem;
+        max-width: 90vw;
+        text-align: left;
+        line-height: 1.4;
+      }
+
+      .toast-custom.show {
+        display: flex;
+        animation: toastIn 0.4s ease;
+      }
+
+      @keyframes toastIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* ==================== */
+      /* FLOATING CHAT WIDGET */
+      /* ==================== */
+      .chat-widget {
+        position: fixed;
+        bottom: 100px;
+        right: 24px;
+        z-index: 9999;
+      }
+
+      @media (min-width: 769px) {
+        .chat-widget {
+          bottom: 24px;
+        }
+      }
+
+      .chat-toggle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: var(--primary);
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(234, 29, 44, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+      }
+
+      .chat-toggle:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 28px rgba(234, 29, 44, 0.5);
+      }
+
+      .chat-toggle svg {
+        width: 28px;
+        height: 28px;
+        fill: white;
+      }
+
+      .chat-toggle .close-icon { display: none; }
+      .chat-widget.open .chat-toggle .chat-icon { display: none; }
+      .chat-widget.open .chat-toggle .close-icon { display: block; }
+
+      .chat-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        width: 20px;
+        height: 20px;
+        background: #25d366;
+        border-radius: 50%;
+        color: white;
+        font-size: 11px;
+        font-weight: 600;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .chat-badge.show { display: flex; }
+
+      .chat-window {
+        position: absolute;
+        bottom: 76px;
+        right: 0;
+        width: 380px;
+        max-width: calc(100vw - 48px);
+        height: 520px;
+        max-height: calc(100vh - 140px);
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(20px) scale(0.95);
+        transition: all 0.3s ease;
+      }
+
+      .chat-widget.open .chat-window {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+      }
+
+      .chat-header {
+        background: var(--primary);
+        color: white;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .chat-header-avatar {
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+      }
+
+      .chat-header-info h4 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+
+      .chat-header-info span {
+        font-size: 0.8rem;
+        opacity: 0.9;
+      }
+
+      .chat-header-status {
+        width: 8px;
+        height: 8px;
+        background: #25d366;
+        border-radius: 50%;
+        margin-left: 6px;
+        animation: pulse-status 2s infinite;
+      }
+
+      @keyframes pulse-status {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+
+      .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+        background: #f7f7f7;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .chat-message {
+        display: flex;
+        gap: 8px;
+        max-width: 85%;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .chat-message.user {
+        align-self: flex-end;
+        flex-direction: row-reverse;
+      }
+
+      .chat-message.bot { align-self: flex-start; }
+
+      .message-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+
+      .chat-message.bot .message-avatar { background: #e8e8e8; }
+      .chat-message.user .message-avatar { background: #ffe5e7; }
+
+      .message-content {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .message-bubble {
+        padding: 10px 14px;
+        border-radius: 18px;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        word-wrap: break-word;
+      }
+
+      .chat-message.bot .message-bubble {
+        background: white;
+        border: 1px solid #e8e8e8;
+        border-bottom-left-radius: 4px;
+        color: var(--text);
+      }
+
+      .chat-message.user .message-bubble {
+        background: var(--primary);
+        color: white;
+        border-bottom-right-radius: 4px;
+      }
+
+      .message-time {
+        font-size: 0.7rem;
+        color: var(--text-light);
+        padding: 0 8px;
+      }
+
+      .chat-message.user .message-time { text-align: right; }
+
+      /* Markdown in chat */
+      .message-bubble p { margin: 0 0 0.5em 0; }
+      .message-bubble p:last-child { margin-bottom: 0; }
+      .message-bubble ul, .message-bubble ol { margin: 0.5em 0; padding-left: 1.2em; }
+      .message-bubble li { margin: 0.25em 0; }
+      .message-bubble strong { font-weight: 600; }
+      .message-bubble code {
+        background: rgba(0,0,0,0.08);
+        padding: 0.1em 0.3em;
+        border-radius: 4px;
+        font-size: 0.85em;
+      }
+      .chat-message.user .message-bubble code { background: rgba(255,255,255,0.2); }
+      .message-bubble table { border-collapse: collapse; margin: 0.5em 0; font-size: 0.85em; }
+      .message-bubble th, .message-bubble td { border: 1px solid rgba(0,0,0,0.1); padding: 0.3em 0.5em; }
+
+      .typing-indicator {
+        display: flex;
+        gap: 4px;
+        padding: 12px 16px;
+        background: white;
+        border: 1px solid #e8e8e8;
+        border-radius: 18px;
+        border-bottom-left-radius: 4px;
+        width: fit-content;
+      }
+
+      .typing-indicator span {
+        width: 8px;
+        height: 8px;
+        background: #adb5bd;
+        border-radius: 50%;
+        animation: typing 1.4s infinite;
+      }
+
+      .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+      .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+      @keyframes typing {
+        0%, 60%, 100% { transform: translateY(0); }
+        30% { transform: translateY(-4px); }
+      }
+
+      .chat-input {
+        padding: 12px 16px;
+        background: white;
+        border-top: 1px solid #e8e8e8;
+        display: flex;
+        gap: 8px;
+      }
+
+      .chat-input input {
+        flex: 1;
+        border: 1px solid #e8e8e8;
+        border-radius: 24px;
+        padding: 10px 16px;
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      .chat-input input:focus { border-color: var(--primary); }
+
+      .chat-input button {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: var(--primary);
+        border: none;
+        color: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s;
+      }
+
+      .chat-input button:hover { transform: scale(1.05); }
+      .chat-input button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+      .chat-quick-actions {
+        padding: 8px 16px 12px;
+        background: white;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .quick-btn {
+        padding: 6px 12px;
+        border: 1px solid #e8e8e8;
+        border-radius: 16px;
+        background: white;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        color: var(--text);
+      }
+
+      .quick-btn:hover {
+        background: #f7f7f7;
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      @media (max-width: 480px) {
+        .chat-widget { bottom: 80px; right: 16px; }
+        .chat-window {
+          width: calc(100vw - 32px);
+          height: calc(100vh - 160px);
+          right: -8px;
+        }
+        .chat-toggle { width: 56px; height: 56px; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">
+          <svg viewBox="0 0 24 24" fill="currentColor" height="32" width="32">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+          </svg>
+          Delivery AI
+        </a>
+        <div class="navbar-nav ms-auto d-flex flex-row gap-2">
+          <a class="nav-link" href="/products">Cardápio</a>
+          <a class="nav-link" href="/acompanhamento">Pedidos</a>
+          <a class="nav-link cart-badge" href="/cart">
+            🛒 Carrinho
+            <span class="badge" id="cart-count" style="display:none;">0</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>{% block content %}{% endblock %}</main>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="bottom-nav">
+      <a href="/" class="active">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        Início
+      </a>
+      <a href="/products">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>
+        Cardápio
+      </a>
+      <a href="/cart">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        Carrinho
+      </a>
+      <a href="/acompanhamento">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+        Pedidos
+      </a>
+    </nav>
+
+    <!-- Toast -->
+    <div class="toast-container">
+      <div class="toast-custom" id="toast">
+        <span>✓</span>
+        <span id="toast-message">Item adicionado!</span>
+      </div>
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget" id="chatWidget">
+      <div class="chat-window">
+        <div class="chat-header">
+          <div class="chat-header-avatar">🤖</div>
+          <div class="chat-header-info">
+            <h4>Assistente <span class="chat-header-status"></span></h4>
+            <span>Online agora</span>
+          </div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-message bot">
+            <div class="message-avatar">🤖</div>
+            <div class="message-content">
+              <div class="message-bubble">Olá! 👋 Sou o assistente do Delivery AI. Como posso ajudar?</div>
+              <span class="message-time">Agora</span>
+            </div>
+          </div>
+        </div>
+        <div class="chat-quick-actions">
+          <button class="quick-btn" onclick="sendQuickMessage('Ver cardápio')">🍕 Cardápio</button>
+          <button class="quick-btn" onclick="sendQuickMessage('Fazer pedido')">🛒 Pedir</button>
+          <button class="quick-btn" onclick="sendQuickMessage('Status do pedido')">📦 Status</button>
+        </div>
+        <div class="chat-input">
+          <input type="text" id="chatInput" placeholder="Digite sua mensagem..." onkeypress="handleChatKeypress(event)" />
+          <button id="chatSendBtn" onclick="sendChatMessage()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <button class="chat-toggle" onclick="toggleChat()">
+        <span class="chat-badge" id="chatBadge">1</span>
+        <svg class="chat-icon" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <svg class="close-icon" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="white" stroke-width="2" fill="none"/></svg>
+      </button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Cart count
+      function updateCartCount() {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+        const badge = document.getElementById('cart-count');
+        if (count > 0) {
+          badge.textContent = count;
+          badge.style.display = 'inline';
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+      updateCartCount();
+
+      // Toast com fila para não sobrepor notificações
+      const toastQueue = [];
+      let toastIsShowing = false;
+
+      function showToast(message) {
+        toastQueue.push(message);
+        processToastQueue();
+      }
+
+      function processToastQueue() {
+        if (toastIsShowing || toastQueue.length === 0) return;
+
+        toastIsShowing = true;
+        const message = toastQueue.shift();
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-message').textContent = message;
+        toast.classList.add('show');
+
+        // Tempo de exibição: 5 segundos (aumentado de 3)
+        setTimeout(() => {
+          toast.classList.remove('show');
+          // Aguardar animação de saída antes de mostrar próximo
+          setTimeout(() => {
+            toastIsShowing = false;
+            processToastQueue();
+          }, 400);
+        }, 5000);
+      }
+
+      // Chat
+      let chatOpen = false;
+      let chatHistory = [];
+
+      marked.setOptions({ breaks: true, gfm: true });
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function toggleChat() {
+        chatOpen = !chatOpen;
+        document.getElementById('chatWidget').classList.toggle('open', chatOpen);
+        if (chatOpen) {
+          document.getElementById('chatBadge').classList.remove('show');
+          document.getElementById('chatInput').focus();
+        }
+      }
+
+      function getTime() {
+        return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function addChatMessage(content, isUser = false) {
+        const container = document.getElementById('chatMessages');
+        const msg = document.createElement('div');
+        msg.className = `chat-message ${isUser ? 'user' : 'bot'}`;
+        const rendered = isUser ? escapeHtml(content) : marked.parse(content);
+        msg.innerHTML = `
+          <div class="message-avatar">${isUser ? '👤' : '🤖'}</div>
+          <div class="message-content">
+            <div class="message-bubble">${rendered}</div>
+            <span class="message-time">${getTime()}</span>
+          </div>
+        `;
+        container.appendChild(msg);
+        container.scrollTop = container.scrollHeight;
+        chatHistory.push({ role: isUser ? 'user' : 'assistant', content: content });
+        if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+      }
+
+      function addTypingIndicator() {
+        const container = document.getElementById('chatMessages');
+        const typing = document.createElement('div');
+        typing.className = 'chat-message bot';
+        typing.id = 'typingIndicator';
+        typing.innerHTML = `
+          <div class="message-avatar">🤖</div>
+          <div class="message-content">
+            <div class="typing-indicator"><span></span><span></span><span></span></div>
+          </div>
+        `;
+        container.appendChild(typing);
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function removeTypingIndicator() {
+        const typing = document.getElementById('typingIndicator');
+        if (typing) typing.remove();
+      }
+
+      async function sendChatMessage() {
+        const input = document.getElementById('chatInput');
+        const btn = document.getElementById('chatSendBtn');
+        const message = input.value.trim();
+        if (!message) return;
+
+        addChatMessage(message, true);
+        input.value = '';
+        btn.disabled = true;
+        addTypingIndicator();
+
+        try {
+          const historyToSend = chatHistory.slice(0, -1);
+          const res = await fetch(`${BASE}/api/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message, history: historyToSend })
+          });
+          removeTypingIndicator();
+          if (!res.ok) throw new Error('Erro');
+          const data = await res.json();
+          addChatMessage(data.response);
+
+          // If order was created, connect to SSE for notifications
+          if (data.order_id) {
+            console.log(`[CHAT] Order #${data.order_id} created, connecting to SSE...`);
+            setTimeout(() => setActiveOrder(data.order_id), 500);
+          }
+        } catch (err) {
+          removeTypingIndicator();
+          addChatMessage('Desculpe, ocorreu um erro. Tente novamente.');
+        } finally {
+          btn.disabled = false;
+          input.focus();
+        }
+      }
+
+      function sendQuickMessage(message) {
+        document.getElementById('chatInput').value = message;
+        sendChatMessage();
+      }
+
+      function handleChatKeypress(event) {
+        if (event.key === 'Enter') sendChatMessage();
+      }
+
+      // ==================== GLOBAL SSE NOTIFICATIONS ====================
+      let globalEventSource = null;
+      let activeOrderId = null;
+
+      // Status labels
+      const statusLabels = {
+        'created': '📝 Pedido Criado',
+        'received': '📋 Pedido Recebido',
+        'confirmed': '✅ Pedido Confirmado',
+        'preparing': '👨‍🍳 Em Preparo',
+        'ready': '🍽️ Pronto',
+        'delivering': '🚴 Saiu para Entrega',
+        'delivered': '🎉 Entregue'
+      };
+
+      // Check for active order on page load
+      async function checkActiveOrder() {
+        const storedOrderId = localStorage.getItem('activeOrderId');
+        const storedTimestamp = localStorage.getItem('activeOrderTimestamp');
+
+        // Clear if older than 1 hour
+        if (storedTimestamp) {
+          const age = Date.now() - parseInt(storedTimestamp);
+          if (age > 60 * 60 * 1000) {
+            clearActiveOrder();
+            return;
+          }
+        }
+
+        if (storedOrderId) {
+          // Verificar status do pedido antes de conectar
+          try {
+            const res = await fetch(`${BASE}/api/orders/${storedOrderId}/tracking`);
+            if (!res.ok) {
+              clearActiveOrder();
+              return;
+            }
+
+            const data = await res.json();
+
+            if (data.status === 'delivered') {
+              // Pedido já foi entregue - mostrar histórico
+              clearActiveOrder();
+              showDeliveredOrderHistory(data);
+            } else {
+              // Pedido ainda em andamento - conectar ao SSE
+              connectGlobalSSE(parseInt(storedOrderId));
+            }
+          } catch (err) {
+            console.error('[SSE] Error checking order status:', err);
+            clearActiveOrder();
+          }
+        }
+      }
+
+      // Limpar pedido ativo do localStorage
+      function clearActiveOrder() {
+        localStorage.removeItem('activeOrderId');
+        localStorage.removeItem('activeOrderTimestamp');
+        activeOrderId = null;
+        if (globalEventSource) {
+          globalEventSource.close();
+          globalEventSource = null;
+        }
+      }
+
+      // Mostrar histórico de pedido entregue
+      function showDeliveredOrderHistory(orderData) {
+        const events = orderData.events || [];
+        const lastEvent = events.length > 0 ? events[events.length - 1] : null;
+        const deliveredAt = lastEvent ? new Date(lastEvent.created_at).toLocaleString('pt-BR') : '';
+
+        showToast(`🎉 Pedido #${orderData.order_id} foi entregue${deliveredAt ? ' em ' + deliveredAt : ''}! Obrigado pela preferência.`);
+      }
+
+      // Connect to SSE for order notifications
+      function connectGlobalSSE(orderId) {
+        if (globalEventSource) {
+          globalEventSource.close();
+        }
+
+        activeOrderId = orderId;
+        localStorage.setItem('activeOrderId', orderId);
+        localStorage.setItem('activeOrderTimestamp', Date.now().toString());
+
+        console.log(`[SSE] Connecting to order #${orderId} notifications...`);
+
+        globalEventSource = new EventSource(`${BASE}/api/delivery/events/${orderId}`);
+
+        globalEventSource.onopen = () => {
+          console.log(`[SSE] Connected to order #${orderId}`);
+        };
+
+        globalEventSource.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            handleGlobalSSEEvent(data);
+          } catch (e) {
+            console.error('[SSE] Parse error:', e);
+          }
+        };
+
+        globalEventSource.onerror = (error) => {
+          console.log('[SSE] Connection error, will retry...');
+        };
+      }
+
+      // Handle SSE events globally
+      function handleGlobalSSEEvent(event) {
+        console.log('[SSE] Event received:', event.type, event.data);
+
+        switch (event.type) {
+          case 'workflow_started':
+            showToast(`🚀 Pedido #${activeOrderId} está sendo processado!`);
+            window.dispatchEvent(new CustomEvent('workflowStarted', {
+              detail: { orderId: activeOrderId }
+            }));
+            break;
+
+          case 'notification_restaurant':
+            // Disparar evento para a página de acompanhamento (sem toast global)
+            window.dispatchEvent(new CustomEvent('restaurantNotification', {
+              detail: { ...event.data, orderId: activeOrderId }
+            }));
+            break;
+
+          case 'notification_user':
+            const userMsg = event.data.detail || event.data.message || '';
+            const icon = event.data.icon || '📱';
+
+            // Show toast with status info
+            showToast(`${icon} ${userMsg}`);
+
+            // Dispatch custom event para página de acompanhamento
+            window.dispatchEvent(new CustomEvent('orderUpdate', {
+              detail: { ...event.data, orderId: activeOrderId }
+            }));
+            break;
+
+          case 'step_completed':
+            // Não mostra toast aqui - a mensagem da IA já foi mostrada no notification_user
+            // Apenas dispara evento para atualizar UI da página de acompanhamento
+            window.dispatchEvent(new CustomEvent('stepCompleted', {
+              detail: { ...event.data, orderId: activeOrderId }
+            }));
+            break;
+
+          case 'workflow_completed':
+            showToast(`🎉 Pedido #${activeOrderId} foi entregue! Avalie sua experiência.`);
+
+            // Clear active order after delivery
+            setTimeout(() => clearActiveOrder(), 5000);
+
+            window.dispatchEvent(new CustomEvent('workflowCompleted', {
+              detail: { orderId: activeOrderId }
+            }));
+            break;
+
+          case 'workflow_error':
+            showToast(`😔 Ops! Houve um problema com seu pedido #${activeOrderId}.`);
+            window.dispatchEvent(new CustomEvent('workflowError', {
+              detail: { ...event.data, orderId: activeOrderId }
+            }));
+            break;
+        }
+      }
+
+      // Function to set active order (called when order is created)
+      function setActiveOrder(orderId) {
+        console.log(`[SSE] Setting active order: #${orderId}`);
+        connectGlobalSSE(orderId);
+        showToast(`📝 Pedido #${orderId} criado! Acompanhe o progresso.`);
+      }
+
+      // Check for active order on page load
+      checkActiveOrder();
+    </script>
+  </body>
+</html>

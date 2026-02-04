@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% block title %}Cardápio - Delivery AI{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <h1 class="fw-bold mb-1">Cardápio</h1>
+      <p class="text-muted">Escolha seus pratos favoritos</p>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="row mb-4">
+    <div class="col-12 col-md-6">
+      <div class="search-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input type="text" placeholder="Buscar no cardápio..." id="search-input" oninput="filterProducts()" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <div class="row mb-4">
+    <div class="col">
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="badge-category active" onclick="filterCategory(this, 'all')">Todos</button>
+        <button class="badge-category" onclick="filterCategory(this, 'pizza')">🍕 Pizzas</button>
+        <button class="badge-category" onclick="filterCategory(this, 'burger')">🍔 Burgers</button>
+        <button class="badge-category" onclick="filterCategory(this, 'sushi,sashimi,temaki,roll,combinado')">🍱 Japonês</button>
+        <button class="badge-category" onclick="filterCategory(this, 'salada,bowl,açaí,wrap')">🥗 Saudáveis</button>
+        <button class="badge-category" onclick="filterCategory(this, 'sobremesa,choco,cheese,brownie,pudim,tiramisu')">🍰 Sobremesas</button>
+        <button class="badge-category" onclick="filterCategory(this, 'refri,suco,água,chá,shake')">🥤 Bebidas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="row g-3" id="products-grid">
+    <div class="col-12 text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="mt-2 text-muted">Carregando cardápio...</p>
+    </div>
+  </div>
+</div>
+
+<!-- Product Modal -->
+<div class="modal fade" id="productModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 16px; overflow: hidden; border: none;">
+      <div class="modal-header border-0 pb-0">
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center px-4 pb-4">
+        <div id="modal-image" style="width: 120px; height: 120px; background: #f7f7f7; border-radius: 16px; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 3rem;"></div>
+        <h4 class="fw-bold mb-2" id="modal-name"></h4>
+        <p class="text-muted mb-3" id="modal-desc"></p>
+        <div class="price fs-4 mb-4" id="modal-price"></div>
+
+        <div class="d-flex align-items-center justify-content-center gap-3 mb-4">
+          <button class="btn btn-outline-primary btn-add" onclick="changeQuantity(-1)">−</button>
+          <span class="fw-bold fs-5" id="modal-quantity">1</span>
+          <button class="btn btn-primary btn-add" onclick="changeQuantity(1)">+</button>
+        </div>
+
+        <button class="btn btn-primary w-100 py-3" onclick="addToCartModal()">
+          Adicionar • <span id="modal-total">R$ 0,00</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .product-card {
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .product-card:hover {
+    transform: translateY(-4px);
+  }
+  .product-image {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    background: linear-gradient(135deg, #f7f7f7 0%, #efefef 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+  }
+  .product-info {
+    padding: 1rem;
+  }
+  .product-name {
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+    color: #3e3e3e;
+  }
+  .product-desc {
+    font-size: 0.85rem;
+    color: #717171;
+    margin-bottom: 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.5em;
+  }
+  .product-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .product-price {
+    font-weight: 700;
+    color: #50a773;
+    font-size: 1.1rem;
+  }
+</style>
+
+<script>
+let allProducts = [];
+let selectedProduct = null;
+let selectedQuantity = 1;
+
+const productEmojis = {
+  'pizza': '🍕',
+  'burger': '🍔',
+  'hamburguer': '🍔',
+  'sushi': '🍱',
+  'sashimi': '🍣',
+  'temaki': '🍣',
+  'roll': '🍱',
+  'combinado': '🍱',
+  'salada': '🥗',
+  'fresh': '🥗',
+  'bowl': '🥗',
+  'açaí': '🍇',
+  'acai': '🍇',
+  'wrap': '🌯',
+  'sobremesa': '🍰',
+  'choco': '🍫',
+  'cheese': '🍰',
+  'brownie': '🍫',
+  'pudim': '🍮',
+  'tiramisu': '🍰',
+  'refri': '🥤',
+  'suco': '🧃',
+  'água': '💧',
+  'agua': '💧',
+  'chá': '🍵',
+  'cha': '🍵',
+  'shake': '🥛',
+  'milk': '🥛',
+  'default': '🍽️'
+};
+
+function getProductEmoji(name) {
+  const lower = name.toLowerCase();
+  for (const [key, emoji] of Object.entries(productEmojis)) {
+    if (lower.includes(key)) return emoji;
+  }
+  return productEmojis.default;
+}
+
+async function loadProducts() {
+  try {
+    const res = await fetch(`${BASE}/api/products`);
+    allProducts = await res.json();
+    renderProducts(allProducts);
+  } catch (err) {
+    document.getElementById('products-grid').innerHTML = `
+      <div class="col-12 text-center py-5">
+        <p class="text-danger">Erro ao carregar produtos</p>
+      </div>
+    `;
+  }
+}
+
+function renderProducts(products) {
+  const grid = document.getElementById('products-grid');
+
+  if (products.length === 0) {
+    grid.innerHTML = `
+      <div class="col-12 text-center py-5">
+        <div style="font-size: 3rem;">🔍</div>
+        <p class="text-muted mt-2">Nenhum produto encontrado</p>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = products.map(p => `
+    <div class="col-6 col-md-4 col-lg-3 fade-in" data-category="${p.name.toLowerCase()}">
+      <div class="card product-card" onclick="openProduct(${p.id})">
+        <div class="product-image">${getProductEmoji(p.name)}</div>
+        <div class="product-info">
+          <div class="product-name">${p.name}</div>
+          <div class="product-desc">${p.short_description || 'Delicioso!'}</div>
+          <div class="product-footer">
+            <span class="product-price">R$ ${parseFloat(p.price).toFixed(2).replace('.', ',')}</span>
+            <button class="btn btn-primary btn-add" onclick="event.stopPropagation(); quickAdd(${p.id})">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterProducts() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const filtered = allProducts.filter(p =>
+    p.name.toLowerCase().includes(search) ||
+    (p.short_description && p.short_description.toLowerCase().includes(search))
+  );
+  renderProducts(filtered);
+}
+
+function filterCategory(btn, category) {
+  document.querySelectorAll('.badge-category').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  if (category === 'all') {
+    renderProducts(allProducts);
+  } else {
+    // Suporta múltiplas palavras-chave separadas por vírgula
+    const keywords = category.split(',').map(k => k.trim().toLowerCase());
+    const filtered = allProducts.filter(p => {
+      const nameLower = p.name.toLowerCase();
+      return keywords.some(k => nameLower.includes(k));
+    });
+    renderProducts(filtered);
+  }
+}
+
+function openProduct(id) {
+  selectedProduct = allProducts.find(p => p.id === id);
+  selectedQuantity = 1;
+
+  document.getElementById('modal-image').textContent = getProductEmoji(selectedProduct.name);
+  document.getElementById('modal-name').textContent = selectedProduct.name;
+  document.getElementById('modal-desc').textContent = selectedProduct.short_description || 'Delicioso!';
+  document.getElementById('modal-price').textContent = `R$ ${parseFloat(selectedProduct.price).toFixed(2).replace('.', ',')}`;
+  document.getElementById('modal-quantity').textContent = selectedQuantity;
+  updateModalTotal();
+
+  new bootstrap.Modal(document.getElementById('productModal')).show();
+}
+
+function changeQuantity(delta) {
+  selectedQuantity = Math.max(1, selectedQuantity + delta);
+  document.getElementById('modal-quantity').textContent = selectedQuantity;
+  updateModalTotal();
+}
+
+function updateModalTotal() {
+  const total = selectedProduct.price * selectedQuantity;
+  document.getElementById('modal-total').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+}
+
+function addToCartModal() {
+  addToCart(selectedProduct.id, selectedQuantity);
+  bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
+}
+
+function quickAdd(id) {
+  addToCart(id, 1);
+}
+
+function addToCart(productId, quantity) {
+  const product = allProducts.find(p => p.id === productId);
+  if (!product) return;
+
+  let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  const existing = cart.find(item => item.product_id === productId);
+
+  if (existing) {
+    existing.quantity += quantity;
+  } else {
+    cart.push({
+      product_id: productId,
+      name: product.name,
+      price: parseFloat(product.price),
+      quantity: quantity
+    });
+  }
+
+  localStorage.setItem('cart', JSON.stringify(cart));
+  updateCartCount();
+  showToast(`${quantity}x ${product.name} adicionado!`);
+}
+
+loadProducts();
+</script>
+{% endblock %}

@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+{% block title %}Finalizar Pedido - Delivery AI{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <a href="/cart" class="text-muted text-decoration-none d-inline-flex align-items-center mb-2">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1">
+          <path d="m15 18-6-6 6-6"></path>
+        </svg>
+        Voltar para sacola
+      </a>
+      <h1 class="fw-bold mb-1">Finalizar Pedido</h1>
+      <p class="text-muted">Confirme seus dados e finalize</p>
+    </div>
+  </div>
+
+  <!-- Alert Messages -->
+  <div id="message" class="alert d-none mb-4" role="alert"></div>
+
+  <div class="row g-4">
+    <!-- Delivery Info -->
+    <div class="col-lg-7">
+      <!-- Customer Card -->
+      <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center mb-3">
+            <div class="icon-circle me-3" style="background: #fff3f3;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </div>
+            <h5 class="fw-bold mb-0">Dados do Cliente</h5>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label text-muted small">Nome</label>
+            <input type="text" class="form-control form-control-lg" id="customer-name" readonly
+              style="background: #f7f7f7; border: none; border-radius: 12px;" />
+          </div>
+          <div class="text-muted small">
+            ID do cliente: <span id="customer-id" class="fw-medium">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delivery Address Card -->
+      <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center mb-3">
+            <div class="icon-circle me-3" style="background: #e8f5e9;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#50a773" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <h5 class="fw-bold mb-0">Endereço de Entrega</h5>
+          </div>
+
+          <textarea class="form-control" id="delivery-address" rows="3"
+            placeholder="Rua, número, complemento, bairro..."
+            style="border: 1px solid #e9ecef; border-radius: 12px; resize: none;"></textarea>
+        </div>
+      </div>
+
+      <!-- Payment Card -->
+      <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center mb-3">
+            <div class="icon-circle me-3" style="background: #fff8e1;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffa000" stroke-width="2">
+                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                <line x1="1" y1="10" x2="23" y2="10"></line>
+              </svg>
+            </div>
+            <h5 class="fw-bold mb-0">Forma de Pagamento</h5>
+          </div>
+
+          <div class="payment-options">
+            <label class="payment-option active">
+              <input type="radio" name="payment" value="pix" checked>
+              <div class="payment-content">
+                <span class="payment-icon">💳</span>
+                <div>
+                  <div class="fw-medium">PIX</div>
+                  <div class="small text-muted">Pagamento instantâneo</div>
+                </div>
+              </div>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="card">
+              <div class="payment-content">
+                <span class="payment-icon">💳</span>
+                <div>
+                  <div class="fw-medium">Cartão na entrega</div>
+                  <div class="small text-muted">Débito ou crédito</div>
+                </div>
+              </div>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="cash">
+              <div class="payment-content">
+                <span class="payment-icon">💵</span>
+                <div>
+                  <div class="fw-medium">Dinheiro</div>
+                  <div class="small text-muted">Pague na entrega</div>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm" style="border-radius: 16px; position: sticky; top: 100px;">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-4">Resumo do pedido</h5>
+
+          <div id="order-summary">
+            <p class="text-muted">Carregando...</p>
+          </div>
+
+          <hr class="my-3">
+
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Subtotal</span>
+            <span id="subtotal">R$ 0,00</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Taxa de entrega</span>
+            <span class="text-success">Grátis</span>
+          </div>
+
+          <hr class="my-3">
+
+          <div class="d-flex justify-content-between mb-4">
+            <span class="fw-bold fs-5">Total</span>
+            <span class="fw-bold fs-5 text-primary" id="order-total">R$ 0,00</span>
+          </div>
+
+          <button class="btn btn-primary w-100 py-3 fw-bold" onclick="createOrder()" id="btn-order">
+            <span id="btn-text">Fazer Pedido</span>
+            <div id="btn-loading" class="d-none">
+              <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+              Processando...
+            </div>
+          </button>
+
+          <div class="text-center mt-3">
+            <small class="text-muted">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              Pagamento seguro
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .payment-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .payment-option {
+    display: block;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .payment-option input {
+    display: none;
+  }
+
+  .payment-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    transition: all 0.2s;
+  }
+
+  .payment-option:hover .payment-content {
+    border-color: #ccc;
+  }
+
+  .payment-option.active .payment-content,
+  .payment-option input:checked + .payment-content {
+    border-color: var(--primary);
+    background: #fff5f5;
+  }
+
+  .payment-icon {
+    font-size: 1.5rem;
+  }
+
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+  }
+
+  .summary-item-name {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .summary-item-qty {
+    background: #f0f0f0;
+    padding: 0.1rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+</style>
+
+<script>
+const productEmojis = {
+  'pizza': '🍕',
+  'burger': '🍔',
+  'hamburguer': '🍔',
+  'sushi': '🍱',
+  'sashimi': '🍣',
+  'temaki': '🍣',
+  'roll': '🍱',
+  'combinado': '🍱',
+  'salada': '🥗',
+  'fresh': '🥗',
+  'bowl': '🥗',
+  'açaí': '🍇',
+  'acai': '🍇',
+  'wrap': '🌯',
+  'sobremesa': '🍰',
+  'choco': '🍫',
+  'cheese': '🍰',
+  'brownie': '🍫',
+  'pudim': '🍮',
+  'tiramisu': '🍰',
+  'refri': '🥤',
+  'suco': '🧃',
+  'água': '💧',
+  'agua': '💧',
+  'chá': '🍵',
+  'cha': '🍵',
+  'shake': '🥛',
+  'milk': '🥛',
+  'default': '🍽️'
+};
+
+function getProductEmoji(name) {
+  const lower = name.toLowerCase();
+  for (const [key, emoji] of Object.entries(productEmojis)) {
+    if (lower.includes(key)) return emoji;
+  }
+  return productEmojis.default;
+}
+
+function getCart() {
+  return JSON.parse(localStorage.getItem('cart') || '[]');
+}
+
+function showMessage(text, isError = false) {
+  const msg = document.getElementById('message');
+  msg.textContent = text;
+  msg.className = `alert ${isError ? 'alert-danger' : 'alert-success'}`;
+  msg.classList.remove('d-none');
+  msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function renderSummary() {
+  const cart = getCart();
+  const summary = document.getElementById('order-summary');
+
+  if (cart.length === 0) {
+    summary.innerHTML = `
+      <div class="text-center py-3">
+        <p class="text-warning mb-2">Sacola vazia</p>
+        <a href="/products" class="btn btn-outline-primary btn-sm">Ver cardápio</a>
+      </div>
+    `;
+    document.getElementById('btn-order').disabled = true;
+    return;
+  }
+
+  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  summary.innerHTML = cart.map(item => `
+    <div class="summary-item">
+      <div class="summary-item-name">
+        <span class="summary-item-qty">${item.quantity}x</span>
+        <span>${item.name}</span>
+      </div>
+      <span class="text-muted">R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('subtotal').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+  document.getElementById('order-total').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+}
+
+async function createOrder() {
+  const customerId = localStorage.getItem('customer_id');
+  if (!customerId) {
+    showMessage('Por favor, faça login primeiro.', true);
+    return;
+  }
+
+  const cart = getCart();
+  if (cart.length === 0) {
+    showMessage('Sua sacola está vazia.', true);
+    return;
+  }
+
+  const address = document.getElementById('delivery-address').value.trim();
+  if (!address) {
+    showMessage('Por favor, informe o endereço de entrega.', true);
+    document.getElementById('delivery-address').focus();
+    return;
+  }
+
+  // Show loading state
+  const btn = document.getElementById('btn-order');
+  const btnText = document.getElementById('btn-text');
+  const btnLoading = document.getElementById('btn-loading');
+  btn.disabled = true;
+  btnText.classList.add('d-none');
+  btnLoading.classList.remove('d-none');
+
+  const items = cart.map(item => ({
+    product_id: item.product_id,
+    quantity: item.quantity
+  }));
+
+  try {
+    const res = await fetch(`${BASE}/api/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customer: parseInt(customerId),
+        items: items
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.detail || JSON.stringify(err));
+    }
+
+    const order = await res.json();
+
+    // Clear cart
+    localStorage.removeItem('cart');
+    localStorage.setItem('last_order_id', order.id);
+    updateCartCount();
+
+    // Show success toast
+    showToast('Pedido criado com sucesso!');
+
+    // Redirect to tracking page
+    window.location.href = `/acompanhamento?order_id=${order.id}&auto=1`;
+
+  } catch (err) {
+    showMessage(err.message, true);
+    btn.disabled = false;
+    btnText.classList.remove('d-none');
+    btnLoading.classList.add('d-none');
+  }
+}
+
+// Payment option selection
+document.querySelectorAll('.payment-option').forEach(option => {
+  option.addEventListener('click', function() {
+    document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Initialize
+const customerId = localStorage.getItem('customer_id');
+const customerName = localStorage.getItem('customer_name');
+
+if (customerId) {
+  document.getElementById('customer-id').textContent = customerId;
+  document.getElementById('customer-name').value = customerName || `Cliente #${customerId}`;
+} else {
+  document.getElementById('customer-name').value = 'Não logado';
+  document.getElementById('customer-id').textContent = '-';
+  document.getElementById('btn-order').disabled = true;
+  showMessage('Faça login para continuar.', true);
+}
+
+renderSummary();
+</script>
+{% endblock %}

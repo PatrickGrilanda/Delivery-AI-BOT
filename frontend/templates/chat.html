@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+{% block title %}Chat - Atendimento{% endblock %}
+{% block content %}
+<section class="py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="chat-container">
+        <!-- Header -->
+        <div class="chat-header">
+          <div class="d-flex align-items-center">
+            <div class="avatar me-3">🤖</div>
+            <div>
+              <h5 class="mb-0">Assistente Delivery AI</h5>
+              <small class="text-success">● Online</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <div class="chat-messages" id="chat-messages">
+          <div class="message bot">
+            <div class="message-avatar">🤖</div>
+            <div class="message-content">
+              <div class="message-bubble">
+                Olá! Sou o assistente do Delivery AI. Posso ajudar você com:
+                <ul class="mb-0 mt-2">
+                  <li>Consultar status do seu pedido</li>
+                  <li>Ver histórico de pedidos</li>
+                  <li>Informações sobre produtos</li>
+                  <li>Tirar dúvidas gerais</li>
+                </ul>
+                <br>
+                <strong>Dica:</strong> Me diga o número do pedido para consultar o status!
+              </div>
+              <div class="message-time">Agora</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input -->
+        <div class="chat-input">
+          <form id="chat-form" class="d-flex gap-2">
+            <input
+              type="text"
+              class="form-control"
+              id="message-input"
+              placeholder="Digite sua mensagem..."
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-primary" id="send-btn">
+              <span id="send-icon">➤</span>
+              <span id="send-loading" class="d-none">
+                <span class="spinner-border spinner-border-sm"></span>
+              </span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions mt-3">
+        <small class="text-muted">Perguntas rápidas:</small>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button class="btn btn-sm btn-outline-secondary" onclick="sendQuick('Qual o status do meu último pedido?')">
+            📦 Status do pedido
+          </button>
+          <button class="btn btn-sm btn-outline-secondary" onclick="sendQuick('Quais produtos vocês têm?')">
+            🍕 Ver produtos
+          </button>
+          <button class="btn btn-sm btn-outline-secondary" onclick="sendQuick('Quanto tempo demora a entrega?')">
+            ⏱️ Tempo de entrega
+          </button>
+          <button class="btn btn-sm btn-outline-secondary" onclick="sendQuick('Como faço para fazer um pedido?')">
+            ❓ Como pedir
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.chat-container {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.chat-header {
+  background: linear-gradient(135deg, #0ea5a4, #0d8f8e);
+  color: white;
+  padding: 1rem 1.5rem;
+}
+
+.chat-header .avatar {
+  width: 45px;
+  height: 45px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.chat-messages {
+  height: 450px;
+  overflow-y: auto;
+  padding: 1.5rem;
+  background: #f8f9fa;
+}
+
+.message {
+  display: flex;
+  margin-bottom: 1rem;
+  animation: fadeIn 0.3s ease;
+}
+
+.message.user {
+  flex-direction: row-reverse;
+}
+
+.message-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.message.bot .message-avatar {
+  background: #e3f2fd;
+  margin-right: 0.75rem;
+}
+
+.message.user .message-avatar {
+  background: #e8f5e9;
+  margin-left: 0.75rem;
+}
+
+.message-content {
+  max-width: 75%;
+}
+
+.message-bubble {
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  line-height: 1.5;
+}
+
+.message.bot .message-bubble {
+  background: white;
+  border: 1px solid #e9ecef;
+  border-bottom-left-radius: 4px;
+}
+
+.message.user .message-bubble {
+  background: linear-gradient(135deg, #0ea5a4, #0d8f8e);
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.message-time {
+  font-size: 0.7rem;
+  color: #999;
+  margin-top: 0.25rem;
+  padding: 0 0.5rem;
+}
+
+.message.user .message-time {
+  text-align: right;
+}
+
+.chat-input {
+  padding: 1rem 1.5rem;
+  background: white;
+  border-top: 1px solid var(--line);
+}
+
+.chat-input .form-control {
+  border-radius: 20px;
+  padding: 0.75rem 1.25rem;
+}
+
+.chat-input .btn {
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.typing-indicator {
+  display: flex;
+  gap: 4px;
+  padding: 0.75rem 1rem;
+}
+
+.typing-indicator span {
+  width: 8px;
+  height: 8px;
+  background: #999;
+  border-radius: 50%;
+  animation: typing 1s infinite;
+}
+
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.quick-actions .btn {
+  border-radius: 20px;
+}
+
+/* Order card inside chat */
+.order-card {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.order-card .status-badge {
+  font-size: 0.75rem;
+}
+</style>
+
+<script>
+const messagesContainer = document.getElementById('chat-messages');
+
+function getTime() {
+  return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function addMessage(content, isUser = false) {
+  const msg = document.createElement('div');
+  msg.className = `message ${isUser ? 'user' : 'bot'}`;
+
+  msg.innerHTML = `
+    <div class="message-avatar">${isUser ? '👤' : '🤖'}</div>
+    <div class="message-content">
+      <div class="message-bubble">${content}</div>
+      <div class="message-time">${getTime()}</div>
+    </div>
+  `;
+
+  messagesContainer.appendChild(msg);
+  messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function addTypingIndicator() {
+  const typing = document.createElement('div');
+  typing.className = 'message bot';
+  typing.id = 'typing-indicator';
+  typing.innerHTML = `
+    <div class="message-avatar">🤖</div>
+    <div class="message-content">
+      <div class="message-bubble">
+        <div class="typing-indicator">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+  `;
+  messagesContainer.appendChild(typing);
+  messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function removeTypingIndicator() {
+  const typing = document.getElementById('typing-indicator');
+  if (typing) typing.remove();
+}
+
+function sendQuick(message) {
+  document.getElementById('message-input').value = message;
+  document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+}
+
+document.getElementById('chat-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const input = document.getElementById('message-input');
+  const message = input.value.trim();
+  if (!message) return;
+
+  // Add user message
+  addMessage(message, true);
+  input.value = '';
+
+  // Show loading
+  const sendBtn = document.getElementById('send-btn');
+  const sendIcon = document.getElementById('send-icon');
+  const sendLoading = document.getElementById('send-loading');
+
+  sendBtn.disabled = true;
+  sendIcon.classList.add('d-none');
+  sendLoading.classList.remove('d-none');
+
+  addTypingIndicator();
+
+  try {
+    const res = await fetch(`${BASE}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message })
+    });
+
+    removeTypingIndicator();
+
+    if (!res.ok) throw new Error('Erro na resposta');
+
+    const data = await res.json();
+    addMessage(data.response);
+
+  } catch (err) {
+    removeTypingIndicator();
+    addMessage('Desculpe, ocorreu um erro. Tente novamente.');
+  } finally {
+    sendBtn.disabled = false;
+    sendIcon.classList.remove('d-none');
+    sendLoading.classList.add('d-none');
+    input.focus();
+  }
+});
+
+// Focus input on load
+document.getElementById('message-input').focus();
+</script>
+{% endblock %}

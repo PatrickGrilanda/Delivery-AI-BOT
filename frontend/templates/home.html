@@ -1,0 +1,490 @@
+{% extends "base.html" %}
+{% block title %}Delivery AI - Peça sua comida favorita{% endblock %}
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center min-vh-75">
+      <div class="col-lg-6">
+        <div class="promo-tag mb-3">
+          <span class="promo-badge">NOVO</span>
+          Entrega grátis no primeiro pedido!
+        </div>
+        <h1 class="hero-title">
+          Sua comida favorita, <span class="text-gradient">na sua porta</span>
+        </h1>
+        <p class="hero-subtitle mt-3">
+          Peça os melhores pratos dos melhores restaurantes com acompanhamento em tempo real por inteligência artificial.
+        </p>
+        <div class="d-flex gap-3 mt-4 flex-wrap" id="action-buttons">
+          <a class="btn btn-primary btn-lg px-4" href="/products" id="btn-main">
+            <span id="btn-main-text">Ver Cardápio</span>
+          </a>
+          <a class="btn btn-outline-dark btn-lg px-4" href="/signup" id="btn-secondary">
+            Criar conta
+          </a>
+        </div>
+        <div id="logged-info" class="mt-4 d-none">
+          <div class="user-welcome">
+            <div class="user-avatar">👋</div>
+            <div>
+              <span class="text-muted small">Bem-vindo de volta,</span>
+              <div class="fw-bold" id="customer-name"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-block">
+        <div class="hero-illustration">
+          <div class="food-circle food-1">🍕</div>
+          <div class="food-circle food-2">🍔</div>
+          <div class="food-circle food-3">🍱</div>
+          <div class="food-circle food-4">🥗</div>
+          <div class="hero-phone">
+            <div class="phone-screen">
+              <div class="phone-header">Acompanhe seu pedido</div>
+              <div class="phone-status">
+                <div class="status-dot active"></div>
+                <span>Preparando seu pedido...</span>
+              </div>
+              <div class="phone-progress">
+                <div class="progress-track">
+                  <div class="progress-fill" style="width: 60%"></div>
+                </div>
+              </div>
+              <div class="phone-eta">
+                <span class="eta-label">Tempo estimado</span>
+                <span class="eta-value">25-35 min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Por que escolher a Delivery AI?</h2>
+      <p class="text-muted">Tecnologia de ponta para a melhor experiência de delivery</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #fff3f3;">
+            <span>🤖</span>
+          </div>
+          <h4 class="feature-title">IA Inteligente</h4>
+          <p class="feature-desc">
+            Agentes de IA trabalham juntos para garantir que seu pedido seja perfeito e chegue no tempo certo.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #e8f5e9;">
+            <span>📱</span>
+          </div>
+          <h4 class="feature-title">Tempo Real</h4>
+          <p class="feature-desc">
+            Acompanhe cada etapa do seu pedido com notificações instantâneas e personalizadas.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #fff8e1;">
+            <span>💬</span>
+          </div>
+          <h4 class="feature-title">Chat Assistente</h4>
+          <p class="feature-desc">
+            Converse com nosso assistente virtual para fazer pedidos, tirar dúvidas ou verificar status.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it Works -->
+<section class="how-it-works py-5" style="background: #f7f7f7;">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Como funciona</h2>
+      <p class="text-muted">Em 4 passos simples</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-6 col-lg-3">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <div class="step-icon">🍽️</div>
+          <h5>Escolha</h5>
+          <p class="small text-muted">Navegue pelo cardápio e adicione seus favoritos</p>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <div class="step-icon">🛒</div>
+          <h5>Finalize</h5>
+          <p class="small text-muted">Confirme seu pedido e forma de pagamento</p>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <div class="step-icon">👨‍🍳</div>
+          <h5>Preparo</h5>
+          <p class="small text-muted">IA coordena o preparo do seu pedido</p>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="step-card">
+          <div class="step-number">4</div>
+          <div class="step-icon">🚴</div>
+          <h5>Entrega</h5>
+          <p class="small text-muted">Receba na sua porta com acompanhamento</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section py-5">
+  <div class="container">
+    <div class="cta-card">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <h3 class="fw-bold text-white mb-2">Pronto para pedir?</h3>
+          <p class="text-white-50 mb-0">Faça seu primeiro pedido agora e ganhe entrega grátis!</p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+          <a href="/products" class="btn btn-light btn-lg px-4">
+            Pedir Agora →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+/* Hero Section */
+.hero-section {
+  padding: 2rem 0 4rem;
+  overflow: hidden;
+}
+
+.min-vh-75 {
+  min-height: 75vh;
+}
+
+.promo-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #fff3f3;
+  padding: 0.5rem 1rem;
+  border-radius: 50px;
+  font-size: 0.875rem;
+  color: var(--primary);
+}
+
+.promo-badge {
+  background: var(--primary);
+  color: white;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.hero-title {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #1f1f1f;
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, var(--primary) 0%, #ff6b6b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-subtitle {
+  font-size: 1.1rem;
+  color: #717171;
+  line-height: 1.6;
+}
+
+.user-welcome {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #f7f7f7;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  display: inline-flex;
+}
+
+.user-avatar {
+  font-size: 1.5rem;
+}
+
+/* Hero Illustration */
+.hero-illustration {
+  position: relative;
+  height: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.food-circle {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  animation: float 3s ease-in-out infinite;
+}
+
+.food-1 { top: 10%; left: 10%; animation-delay: 0s; }
+.food-2 { top: 5%; right: 15%; animation-delay: 0.5s; }
+.food-3 { bottom: 20%; left: 5%; animation-delay: 1s; }
+.food-4 { bottom: 10%; right: 10%; animation-delay: 1.5s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+.hero-phone {
+  width: 280px;
+  height: 400px;
+  background: #1f1f1f;
+  border-radius: 40px;
+  padding: 12px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+}
+
+.phone-screen {
+  background: white;
+  height: 100%;
+  border-radius: 30px;
+  padding: 2rem 1.5rem;
+}
+
+.phone-header {
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+.phone-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  background: #ddd;
+  border-radius: 50%;
+}
+
+.status-dot.active {
+  background: #50a773;
+  animation: pulse-dot 1.5s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.phone-progress {
+  margin-bottom: 2rem;
+}
+
+.progress-track {
+  height: 8px;
+  background: #f0f0f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), #ff6b6b);
+  border-radius: 4px;
+  animation: progress-anim 2s ease-in-out infinite;
+}
+
+@keyframes progress-anim {
+  0% { width: 30%; }
+  50% { width: 70%; }
+  100% { width: 30%; }
+}
+
+.phone-eta {
+  background: #f7f7f7;
+  padding: 1rem;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.eta-label {
+  color: #717171;
+  font-size: 0.85rem;
+}
+
+.eta-value {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* Features Section */
+.features-section {
+  background: white;
+}
+
+.feature-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  height: 100%;
+  transition: transform 0.3s;
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+}
+
+.feature-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.feature-title {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.feature-desc {
+  color: #717171;
+  font-size: 0.95rem;
+  margin-bottom: 0;
+}
+
+/* How it Works */
+.step-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 16px;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.step-number {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 28px;
+  background: var(--primary);
+  color: white;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-icon {
+  font-size: 2.5rem;
+  margin: 1rem 0;
+}
+
+.step-card h5 {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+/* CTA Section */
+.cta-card {
+  background: linear-gradient(135deg, var(--primary) 0%, #c41620 100%);
+  padding: 3rem;
+  border-radius: 24px;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+  .hero-title {
+    font-size: 2.25rem;
+  }
+
+  .hero-section {
+    text-align: center;
+  }
+
+  .hero-section .d-flex {
+    justify-content: center;
+  }
+
+  .user-welcome {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 575px) {
+  .hero-title {
+    font-size: 1.85rem;
+  }
+
+  .cta-card {
+    padding: 2rem;
+    text-align: center;
+  }
+}
+</style>
+
+<script>
+const customerId = localStorage.getItem('customer_id');
+const customerName = localStorage.getItem('customer_name');
+
+if (customerId) {
+  document.getElementById('customer-name').textContent = customerName || `Cliente #${customerId}`;
+  document.getElementById('logged-info').classList.remove('d-none');
+  document.getElementById('btn-secondary').classList.add('d-none');
+}
+</script>
+{% endblock %}

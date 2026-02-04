@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}Criar Conta - Delivery AI{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-5 col-md-7">
+      <!-- Back Link -->
+      <a href="/" class="text-muted text-decoration-none d-inline-flex align-items-center mb-4">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1">
+          <path d="m15 18-6-6 6-6"></path>
+        </svg>
+        Voltar
+      </a>
+
+      <!-- Logo/Branding -->
+      <div class="text-center mb-4">
+        <div class="signup-logo">🍕</div>
+        <h1 class="fw-bold mb-2">Criar conta</h1>
+        <p class="text-muted">Cadastre-se para fazer seus pedidos</p>
+      </div>
+
+      <!-- Alert -->
+      <div id="message" class="alert d-none mb-4" role="alert"></div>
+
+      <!-- Already Logged In -->
+      <div id="already-logged" class="d-none">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+          <div class="card-body p-4 text-center">
+            <div class="mb-3" style="font-size: 3rem;">✅</div>
+            <h5 class="fw-bold mb-2">Você já está logado!</h5>
+            <p class="text-muted mb-3">
+              Logado como: <strong id="logged-name"></strong>
+            </p>
+            <a href="/products" class="btn btn-primary w-100 py-3 mb-2">
+              Ver Cardápio
+            </a>
+            <button class="btn btn-outline-secondary w-100" onclick="logout()">
+              Entrar com outra conta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signup Form -->
+      <div id="signup-container">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+          <div class="card-body p-4">
+            <form id="signup-form">
+              <div class="mb-3">
+                <label class="form-label fw-medium">Nome completo</label>
+                <div class="input-icon-wrapper">
+                  <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <input class="form-control form-control-lg" name="name" placeholder="Seu nome" required />
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-medium">E-mail</label>
+                <div class="input-icon-wrapper">
+                  <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                  </svg>
+                  <input class="form-control form-control-lg" type="email" name="email" placeholder="seu@email.com" required />
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-medium">Telefone <span class="text-muted fw-normal">(opcional)</span></label>
+                <div class="input-icon-wrapper">
+                  <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                  </svg>
+                  <input class="form-control form-control-lg" name="phone" placeholder="(00) 00000-0000" />
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label fw-medium">Endereço de entrega</label>
+                <div class="input-icon-wrapper">
+                  <svg class="input-icon" style="top: 16px;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  <textarea class="form-control" name="default_address" rows="2"
+                    placeholder="Rua, número, complemento, bairro..."
+                    style="padding-left: 48px; resize: none;"></textarea>
+                </div>
+              </div>
+
+              <button class="btn btn-primary w-100 py-3 fw-bold" type="submit" id="btn-submit">
+                <span id="btn-text">Criar conta</span>
+                <div id="btn-loading" class="d-none">
+                  <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                  Criando...
+                </div>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Terms -->
+        <p class="text-center text-muted small mt-3">
+          Ao criar uma conta, você concorda com nossos<br>
+          <a href="#" class="text-decoration-none">Termos de Uso</a> e
+          <a href="#" class="text-decoration-none">Política de Privacidade</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.signup-logo {
+  font-size: 4rem;
+  margin-bottom: 0.5rem;
+}
+
+.input-icon-wrapper {
+  position: relative;
+}
+
+.input-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #adb5bd;
+  pointer-events: none;
+}
+
+.input-icon-wrapper input,
+.input-icon-wrapper textarea {
+  padding-left: 48px;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+}
+
+.input-icon-wrapper input:focus,
+.input-icon-wrapper textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(234, 29, 44, 0.1);
+}
+
+.form-control-lg {
+  padding: 0.875rem 1rem;
+  font-size: 1rem;
+}
+
+.form-label {
+  font-size: 0.9rem;
+  color: #3e3e3e;
+}
+</style>
+
+<script>
+function showMessage(text, isError = false) {
+  const msg = document.getElementById('message');
+  msg.textContent = text;
+  msg.className = `alert ${isError ? 'alert-danger' : 'alert-success'}`;
+  msg.classList.remove('d-none');
+  msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function logout() {
+  localStorage.removeItem('customer_id');
+  localStorage.removeItem('customer_name');
+  document.getElementById('already-logged').classList.add('d-none');
+  document.getElementById('signup-container').classList.remove('d-none');
+  updateCartCount();
+}
+
+document.getElementById('signup-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const btn = document.getElementById('btn-submit');
+  const btnText = document.getElementById('btn-text');
+  const btnLoading = document.getElementById('btn-loading');
+
+  btn.disabled = true;
+  btnText.classList.add('d-none');
+  btnLoading.classList.remove('d-none');
+
+  const form = e.target;
+  const data = {
+    name: form.name.value,
+    email: form.email.value,
+    phone: form.phone.value || '',
+    default_address: form.default_address.value || ''
+  };
+
+  try {
+    const res = await fetch(`${BASE}/api/customers`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.email?.[0] || err.detail || 'Erro ao cadastrar');
+    }
+
+    const customer = await res.json();
+    localStorage.setItem('customer_id', customer.id);
+    localStorage.setItem('customer_name', customer.name);
+
+    showToast('Conta criada com sucesso!');
+
+    // Redirect to products after signup
+    setTimeout(() => {
+      window.location.href = '/products';
+    }, 500);
+
+  } catch (err) {
+    showMessage(err.message, true);
+    btn.disabled = false;
+    btnText.classList.remove('d-none');
+    btnLoading.classList.add('d-none');
+  }
+});
+
+// Check if already logged in
+const existingId = localStorage.getItem('customer_id');
+const existingName = localStorage.getItem('customer_name');
+
+if (existingId) {
+  document.getElementById('logged-name').textContent = existingName || `Cliente #${existingId}`;
+  document.getElementById('already-logged').classList.remove('d-none');
+  document.getElementById('signup-container').classList.add('d-none');
+}
+</script>
+{% endblock %}
