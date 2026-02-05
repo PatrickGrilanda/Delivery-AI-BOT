@@ -13,9 +13,23 @@ class OrderStatus(models.TextChoices):
     DELIVERED = "delivered", "Entregue"
 
 
+class DeliveryType(models.TextChoices):
+    DELIVERY = "delivery", "Entrega"
+    PICKUP = "retirada", "Retirada"
+
+
 class Order(models.Model):
+    restaurant = models.ForeignKey(
+        'restaurants.Restaurant',
+        on_delete=models.PROTECT,
+        related_name="orders",
+        null=True,
+        blank=True
+    )
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name="orders")
     status = models.CharField(max_length=20, choices=OrderStatus.choices, default=OrderStatus.CREATED)
+    delivery_type = models.CharField(max_length=20, choices=DeliveryType.choices, default=DeliveryType.DELIVERY)
+    address = models.TextField(blank=True, default="")
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     eta_minutes = models.PositiveIntegerField(null=True, blank=True)
     risk_level = models.CharField(max_length=20, blank=True)

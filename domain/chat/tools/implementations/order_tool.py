@@ -122,7 +122,9 @@ class CreateOrderTool(ChatTool):
         # Criar pedido
         order = self._order_repo.create(
             customer_id=customer.id,
-            items=[{"product_id": i["product_id"], "quantity": i["quantity"]} for i in order_items]
+            items=[{"product_id": i["product_id"], "quantity": i["quantity"]} for i in order_items],
+            delivery_type=delivery_type,
+            address=address or "",
         )
 
         # Formatar resposta

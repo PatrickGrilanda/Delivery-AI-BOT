@@ -6,7 +6,7 @@
   <div class="row mb-4">
     <div class="col">
       <h1 class="fw-bold mb-1">Cardápio</h1>
-      <p class="text-muted">Escolha seus pratos favoritos</p>
+      <p class="text-muted">Explore os pratos dos nossos restaurantes parceiros</p>
     </div>
   </div>
 
@@ -18,31 +18,16 @@
           <circle cx="11" cy="11" r="8"></circle>
           <path d="m21 21-4.35-4.35"></path>
         </svg>
-        <input type="text" placeholder="Buscar no cardápio..." id="search-input" oninput="filterProducts()" />
+        <input type="text" placeholder="Buscar produtos em todos os restaurantes..." id="search-input" oninput="filterProducts()" />
       </div>
     </div>
   </div>
 
-  <!-- Categories -->
-  <div class="row mb-4">
-    <div class="col">
-      <div class="d-flex gap-2 flex-wrap">
-        <button class="badge-category active" onclick="filterCategory(this, 'all')">Todos</button>
-        <button class="badge-category" onclick="filterCategory(this, 'pizza')">🍕 Pizzas</button>
-        <button class="badge-category" onclick="filterCategory(this, 'burger')">🍔 Burgers</button>
-        <button class="badge-category" onclick="filterCategory(this, 'sushi,sashimi,temaki,roll,combinado')">🍱 Japonês</button>
-        <button class="badge-category" onclick="filterCategory(this, 'salada,bowl,açaí,wrap')">🥗 Saudáveis</button>
-        <button class="badge-category" onclick="filterCategory(this, 'sobremesa,choco,cheese,brownie,pudim,tiramisu')">🍰 Sobremesas</button>
-        <button class="badge-category" onclick="filterCategory(this, 'refri,suco,água,chá,shake')">🥤 Bebidas</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Products Grid -->
-  <div class="row g-3" id="products-grid">
-    <div class="col-12 text-center py-5">
+  <!-- Restaurants with Products -->
+  <div id="restaurants-container">
+    <div class="text-center py-5">
       <div class="spinner-border text-primary" role="status"></div>
-      <p class="mt-2 text-muted">Carregando cardápio...</p>
+      <p class="mt-2 text-muted">Carregando cardápios...</p>
     </div>
   </div>
 </div>
@@ -56,7 +41,8 @@
       </div>
       <div class="modal-body text-center px-4 pb-4">
         <div id="modal-image" style="width: 120px; height: 120px; background: #f7f7f7; border-radius: 16px; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 3rem;"></div>
-        <h4 class="fw-bold mb-2" id="modal-name"></h4>
+        <h4 class="fw-bold mb-1" id="modal-name"></h4>
+        <p class="text-muted small mb-2" id="modal-restaurant"></p>
         <p class="text-muted mb-3" id="modal-desc"></p>
         <div class="price fs-4 mb-4" id="modal-price"></div>
 
@@ -75,41 +61,105 @@
 </div>
 
 <style>
-  .product-card {
+  .restaurant-section {
+    margin-bottom: 2.5rem;
+  }
+  .restaurant-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--primary);
+  }
+  .restaurant-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, var(--primary) 0%, #ff6b6b 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+  }
+  .restaurant-info-header h3 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.25rem;
+  }
+  .restaurant-info-header p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-light);
+  }
+  .restaurant-link {
+    margin-left: auto;
+    font-size: 0.85rem;
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .restaurant-link:hover {
+    text-decoration: underline;
+  }
+  .products-scroll {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .products-scroll::-webkit-scrollbar {
+    height: 6px;
+  }
+  .products-scroll::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+  }
+  .products-scroll::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 3px;
+  }
+  .product-card-horizontal {
+    min-width: 280px;
+    max-width: 280px;
     cursor: pointer;
     transition: all 0.2s;
   }
-  .product-card:hover {
+  .product-card-horizontal:hover {
     transform: translateY(-4px);
   }
   .product-image {
     width: 100%;
-    height: 140px;
+    height: 120px;
     object-fit: cover;
     background: linear-gradient(135deg, #f7f7f7 0%, #efefef 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 3rem;
+    font-size: 2.5rem;
   }
   .product-info {
-    padding: 1rem;
+    padding: 0.75rem;
   }
   .product-name {
     font-weight: 600;
-    font-size: 1rem;
+    font-size: 0.95rem;
     margin-bottom: 0.25rem;
     color: #3e3e3e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .product-desc {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: #717171;
     margin-bottom: 0.5rem;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    min-height: 2.5em;
+    min-height: 2.4em;
   }
   .product-footer {
     display: flex;
@@ -119,44 +169,34 @@
   .product-price {
     font-weight: 700;
     color: #50a773;
-    font-size: 1.1rem;
+    font-size: 1rem;
+  }
+  .no-results {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+  .no-results-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
   }
 </style>
 
 <script>
+let allRestaurants = [];
 let allProducts = [];
 let selectedProduct = null;
 let selectedQuantity = 1;
 
 const productEmojis = {
-  'pizza': '🍕',
-  'burger': '🍔',
-  'hamburguer': '🍔',
-  'sushi': '🍱',
-  'sashimi': '🍣',
-  'temaki': '🍣',
-  'roll': '🍱',
-  'combinado': '🍱',
-  'salada': '🥗',
-  'fresh': '🥗',
-  'bowl': '🥗',
-  'açaí': '🍇',
-  'acai': '🍇',
-  'wrap': '🌯',
-  'sobremesa': '🍰',
-  'choco': '🍫',
-  'cheese': '🍰',
-  'brownie': '🍫',
-  'pudim': '🍮',
-  'tiramisu': '🍰',
-  'refri': '🥤',
-  'suco': '🧃',
-  'água': '💧',
-  'agua': '💧',
-  'chá': '🍵',
-  'cha': '🍵',
-  'shake': '🥛',
-  'milk': '🥛',
+  'pizza': '🍕', 'burger': '🍔', 'hamburguer': '🍔', 'sushi': '🍱', 'sashimi': '🍣',
+  'temaki': '🍣', 'roll': '🍱', 'combinado': '🍱', 'salada': '🥗', 'fresh': '🥗',
+  'bowl': '🥗', 'açaí': '🫐', 'acai': '🫐', 'wrap': '🌯', 'sobremesa': '🍰',
+  'choco': '🍫', 'cheese': '🍰', 'brownie': '🍫', 'pudim': '🍮', 'tiramisu': '🍰',
+  'refri': '🥤', 'suco': '🧃', 'água': '💧', 'agua': '💧', 'chá': '🍵',
+  'cha': '🍵', 'shake': '🥛', 'milk': '🥛', 'taco': '🌮', 'burrito': '🌯',
+  'nacho': '🧀', 'feijoada': '🍲', 'picanha': '🥩', 'frango': '🍗', 'peixe': '🐟',
+  'brigadeiro': '🍫', 'bolo': '🍰', 'torta': '🥧', 'macaron': '🍪', 'sorvete': '🍨',
+  'sundae': '🍨', 'café': '☕', 'cappuccino': '☕', 'yakisoba': '🍜', 'missoshiru': '🍜',
   'default': '🍽️'
 };
 
@@ -168,82 +208,126 @@ function getProductEmoji(name) {
   return productEmojis.default;
 }
 
-async function loadProducts() {
+async function loadData() {
   try {
-    const res = await fetch(`${BASE}/api/products`);
-    allProducts = await res.json();
-    renderProducts(allProducts);
+    const [restaurantsRes, productsRes] = await Promise.all([
+      fetch(`${BASE}/api/restaurants/`),
+      fetch(`${BASE}/api/products`)
+    ]);
+
+    allRestaurants = await restaurantsRes.json();
+    allProducts = await productsRes.json();
+
+    renderRestaurantsWithProducts(allRestaurants, allProducts);
   } catch (err) {
-    document.getElementById('products-grid').innerHTML = `
-      <div class="col-12 text-center py-5">
-        <p class="text-danger">Erro ao carregar produtos</p>
+    console.error('Error loading data:', err);
+    document.getElementById('restaurants-container').innerHTML = `
+      <div class="text-center py-5">
+        <p class="text-danger">Erro ao carregar cardápios</p>
       </div>
     `;
   }
 }
 
-function renderProducts(products) {
-  const grid = document.getElementById('products-grid');
+function renderRestaurantsWithProducts(restaurants, products) {
+  const container = document.getElementById('restaurants-container');
 
-  if (products.length === 0) {
-    grid.innerHTML = `
-      <div class="col-12 text-center py-5">
-        <div style="font-size: 3rem;">🔍</div>
-        <p class="text-muted mt-2">Nenhum produto encontrado</p>
+  if (restaurants.length === 0) {
+    container.innerHTML = `
+      <div class="no-results">
+        <div class="no-results-icon">🍽️</div>
+        <h5>Nenhum restaurante disponível</h5>
+        <p class="text-muted">Volte mais tarde para ver nossos parceiros</p>
       </div>
     `;
     return;
   }
 
-  grid.innerHTML = products.map(p => `
-    <div class="col-6 col-md-4 col-lg-3 fade-in" data-category="${p.name.toLowerCase()}">
-      <div class="card product-card" onclick="openProduct(${p.id})">
-        <div class="product-image">${getProductEmoji(p.name)}</div>
-        <div class="product-info">
-          <div class="product-name">${p.name}</div>
-          <div class="product-desc">${p.short_description || 'Delicioso!'}</div>
-          <div class="product-footer">
-            <span class="product-price">R$ ${parseFloat(p.price).toFixed(2).replace('.', ',')}</span>
-            <button class="btn btn-primary btn-add" onclick="event.stopPropagation(); quickAdd(${p.id})">+</button>
+  let html = '';
+
+  restaurants.forEach(restaurant => {
+    const restaurantProducts = products.filter(p => p.restaurant_id === restaurant.id);
+
+    if (restaurantProducts.length === 0) return;
+
+    html += `
+      <div class="restaurant-section" data-restaurant-id="${restaurant.id}">
+        <div class="restaurant-header">
+          <div class="restaurant-icon">${restaurant.category_icon || '🍽️'}</div>
+          <div class="restaurant-info-header">
+            <h3>${restaurant.name}</h3>
+            <p>⭐ ${parseFloat(restaurant.rating).toFixed(1)} • 🕐 ${restaurant.avg_delivery_time} min • 💰 R$ ${parseFloat(restaurant.delivery_fee).toFixed(2).replace('.', ',')}</p>
           </div>
+          <a href="/restaurants/${restaurant.slug}" class="restaurant-link">Ver cardápio completo →</a>
+        </div>
+        <div class="products-scroll">
+          ${restaurantProducts.slice(0, 8).map(p => `
+            <div class="card product-card-horizontal" onclick="openProduct(${p.id})">
+              <div class="product-image">${getProductEmoji(p.name)}</div>
+              <div class="product-info">
+                <div class="product-name">${p.name}</div>
+                <div class="product-desc">${p.short_description || 'Delicioso!'}</div>
+                <div class="product-footer">
+                  <span class="product-price">R$ ${parseFloat(p.price).toFixed(2).replace('.', ',')}</span>
+                  <button class="btn btn-primary btn-add" onclick="event.stopPropagation(); quickAdd(${p.id}, '${restaurant.name}', ${restaurant.id})">+</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+          ${restaurantProducts.length > 8 ? `
+            <div class="card product-card-horizontal d-flex align-items-center justify-content-center"
+                 onclick="window.location.href='/restaurants/${restaurant.slug}'"
+                 style="background: var(--background);">
+              <div class="text-center p-3">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">+${restaurantProducts.length - 8}</div>
+                <p class="mb-0 text-muted small">Ver mais</p>
+              </div>
+            </div>
+          ` : ''}
         </div>
       </div>
+    `;
+  });
+
+  container.innerHTML = html || `
+    <div class="no-results">
+      <div class="no-results-icon">🔍</div>
+      <h5>Nenhum produto encontrado</h5>
+      <p class="text-muted">Tente buscar por outro termo</p>
     </div>
-  `).join('');
+  `;
 }
 
 function filterProducts() {
-  const search = document.getElementById('search-input').value.toLowerCase();
-  const filtered = allProducts.filter(p =>
-    p.name.toLowerCase().includes(search) ||
-    (p.short_description && p.short_description.toLowerCase().includes(search))
-  );
-  renderProducts(filtered);
-}
+  const search = document.getElementById('search-input').value.toLowerCase().trim();
 
-function filterCategory(btn, category) {
-  document.querySelectorAll('.badge-category').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-
-  if (category === 'all') {
-    renderProducts(allProducts);
-  } else {
-    // Suporta múltiplas palavras-chave separadas por vírgula
-    const keywords = category.split(',').map(k => k.trim().toLowerCase());
-    const filtered = allProducts.filter(p => {
-      const nameLower = p.name.toLowerCase();
-      return keywords.some(k => nameLower.includes(k));
-    });
-    renderProducts(filtered);
+  if (!search) {
+    renderRestaurantsWithProducts(allRestaurants, allProducts);
+    return;
   }
+
+  const filteredProducts = allProducts.filter(p =>
+    p.name.toLowerCase().includes(search) ||
+    (p.short_description && p.short_description.toLowerCase().includes(search)) ||
+    (p.restaurant_name && p.restaurant_name.toLowerCase().includes(search))
+  );
+
+  // Get unique restaurant IDs from filtered products
+  const restaurantIds = [...new Set(filteredProducts.map(p => p.restaurant_id))];
+  const filteredRestaurants = allRestaurants.filter(r => restaurantIds.includes(r.id));
+
+  renderRestaurantsWithProducts(filteredRestaurants, filteredProducts);
 }
 
 function openProduct(id) {
   selectedProduct = allProducts.find(p => p.id === id);
+  if (!selectedProduct) return;
+
   selectedQuantity = 1;
 
   document.getElementById('modal-image').textContent = getProductEmoji(selectedProduct.name);
   document.getElementById('modal-name').textContent = selectedProduct.name;
+  document.getElementById('modal-restaurant').textContent = selectedProduct.restaurant_name || '';
   document.getElementById('modal-desc').textContent = selectedProduct.short_description || 'Delicioso!';
   document.getElementById('modal-price').textContent = `R$ ${parseFloat(selectedProduct.price).toFixed(2).replace('.', ',')}`;
   document.getElementById('modal-quantity').textContent = selectedQuantity;
@@ -264,15 +348,15 @@ function updateModalTotal() {
 }
 
 function addToCartModal() {
-  addToCart(selectedProduct.id, selectedQuantity);
+  addToCart(selectedProduct.id, selectedQuantity, selectedProduct.restaurant_name, selectedProduct.restaurant_id);
   bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
 }
 
-function quickAdd(id) {
-  addToCart(id, 1);
+function quickAdd(id, restaurantName, restaurantId) {
+  addToCart(id, 1, restaurantName, restaurantId);
 }
 
-function addToCart(productId, quantity) {
+function addToCart(productId, quantity, restaurantName, restaurantId) {
   const product = allProducts.find(p => p.id === productId);
   if (!product) return;
 
@@ -286,7 +370,9 @@ function addToCart(productId, quantity) {
       product_id: productId,
       name: product.name,
       price: parseFloat(product.price),
-      quantity: quantity
+      quantity: quantity,
+      restaurant_id: restaurantId || product.restaurant_id,
+      restaurant_name: restaurantName || product.restaurant_name
     });
   }
 
@@ -295,6 +381,6 @@ function addToCart(productId, quantity) {
   showToast(`${quantity}x ${product.name} adicionado!`);
 }
 
-loadProducts();
+loadData();
 </script>
 {% endblock %}

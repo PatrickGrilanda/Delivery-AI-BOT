@@ -113,6 +113,8 @@ class OrderRepositoryProtocol(Protocol):
         self,
         customer_id: int,
         items: list[dict],
+        delivery_type: str = "delivery",
+        address: str = "",
     ) -> OrderDTO:
         """Cria novo pedido."""
         ...

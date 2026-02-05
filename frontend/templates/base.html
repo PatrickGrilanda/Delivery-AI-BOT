@@ -687,7 +687,7 @@
           Delivery AI
         </a>
         <div class="navbar-nav ms-auto d-flex flex-row gap-2">
-          <a class="nav-link" href="/products">Cardápio</a>
+          <a class="nav-link" href="/restaurants">Restaurantes</a>
           <a class="nav-link" href="/pedidos">Pedidos</a>
           <a class="nav-link cart-badge" href="/cart">
             🛒 Carrinho
@@ -706,9 +706,9 @@
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
         Início
       </a>
-      <a href="/products">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>
-        Cardápio
+      <a href="/restaurants">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        Lojas
       </a>
       <a href="/pedidos">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
@@ -788,8 +788,22 @@
       const toastQueue = [];
       let toastIsShowing = false;
 
+      function stripMarkdown(text) {
+        return text
+          .replace(/\*\*(.*?)\*\*/g, '$1')
+          .replace(/\*(.*?)\*/g, '$1')
+          .replace(/__(.*?)__/g, '$1')
+          .replace(/_(.*?)_/g, '$1')
+          .replace(/~~(.*?)~~/g, '$1')
+          .replace(/`(.*?)`/g, '$1')
+          .replace(/^#{1,6}\s+/gm, '')
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+          .replace(/^[-*+]\s+/gm, '')
+          .replace(/^\d+\.\s+/gm, '');
+      }
+
       function showToast(message) {
-        toastQueue.push(message);
+        toastQueue.push(stripMarkdown(message));
         processToastQueue();
       }
 
@@ -988,13 +1002,12 @@
         }
       }
 
-      // Mostrar histórico de pedido entregue
+      // Mostrar histórico de pedido entregue (usa mensagem da IA)
       function showDeliveredOrderHistory(orderData) {
-        const events = orderData.events || [];
-        const lastEvent = events.length > 0 ? events[events.length - 1] : null;
-        const deliveredAt = lastEvent ? new Date(lastEvent.created_at).toLocaleString('pt-BR') : '';
-
-        showToast(`🎉 Pedido #${orderData.order_id} foi entregue${deliveredAt ? ' em ' + deliveredAt : ''}! Obrigado pela preferência.`);
+        const aiMsg = orderData.last_ai_message;
+        if (aiMsg) {
+          showToast(aiMsg);
+        }
       }
 
       // Connect to SSE for order notifications
@@ -1035,7 +1048,7 @@
 
         switch (event.type) {
           case 'workflow_started':
-            showToast(`🚀 Pedido #${activeOrderId} está sendo processado!`);
+            // Sem toast - a IA enviara a primeira mensagem via notification_user
             window.dispatchEvent(new CustomEvent('workflowStarted', {
               detail: { orderId: activeOrderId }
             }));
@@ -1070,9 +1083,7 @@
             break;
 
           case 'workflow_completed':
-            showToast(`🎉 Pedido #${activeOrderId} foi entregue! Avalie sua experiência.`);
-
-            // Clear active order after delivery
+            // Sem toast - a IA ja enviou a mensagem de entrega no step 6
             setTimeout(() => clearActiveOrder(), 5000);
 
             window.dispatchEvent(new CustomEvent('workflowCompleted', {
@@ -1081,7 +1092,11 @@
             break;
 
           case 'workflow_error':
-            showToast(`😔 Ops! Houve um problema com seu pedido #${activeOrderId}.`);
+            // Usa mensagem gerada pela IA no backend
+            const errorMsg = event.data.message || '';
+            if (errorMsg) {
+              showToast(errorMsg);
+            }
             window.dispatchEvent(new CustomEvent('workflowError', {
               detail: { ...event.data, orderId: activeOrderId }
             }));
@@ -1093,7 +1108,7 @@
       function setActiveOrder(orderId) {
         console.log(`[SSE] Setting active order: #${orderId}`);
         connectGlobalSSE(orderId);
-        showToast(`📝 Pedido #${orderId} criado! Acompanhe o progresso.`);
+        // Sem toast hardcoded - a IA enviara a primeira mensagem via notification_user
       }
 
       // Check for active order on page load

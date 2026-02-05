@@ -44,3 +44,13 @@ def orders_page(request):
 
 def pipeline_page(request):
     return render(request, "workflow_demo.html", _base_context())
+
+
+def restaurants_page(request):
+    return render(request, "restaurants.html", _base_context())
+
+
+def restaurant_detail_page(request, slug):
+    context = _base_context()
+    context["restaurant_slug"] = slug
+    return render(request, "restaurant_detail.html", context)
