@@ -376,10 +376,7 @@ async function createOrder() {
     localStorage.setItem('last_order_id', order.id);
     updateCartCount();
 
-    // Show success toast
-    showToast('Pedido criado com sucesso!');
-
-    // Redirect to tracking page
+    // Redirect to tracking page (IA enviara as notificacoes via SSE)
     window.location.href = `/acompanhamento?order_id=${order.id}&auto=1`;
 
   } catch (err) {

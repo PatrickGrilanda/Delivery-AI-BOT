@@ -53,11 +53,10 @@ class Command(BaseCommand):
 
         created_count = 0
         for name, desc, price in products:
-            _, created = Product.objects.get_or_create(
-                name=name,
-                defaults={"short_description": desc, "price": price},
-            )
-            if created:
+            if not Product.objects.filter(name=name).exists():
+                Product.objects.create(
+                    name=name, short_description=desc, price=price
+                )
                 created_count += 1
 
         Customer.objects.get_or_create(

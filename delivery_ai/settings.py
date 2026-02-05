@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "core",
     "orders",
+    "restaurants",
     "ai",
     "chat",
     "backoffice",
@@ -122,6 +123,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
 }
 
+CORS_ALLOW_ALL_ORIGINS = DEBUG  # Permite todas as origens em desenvolvimento
 CORS_ALLOWED_ORIGINS = _split_env(os.getenv("CORS_ALLOWED_ORIGINS"))
 CSRF_TRUSTED_ORIGINS = _split_env(os.getenv("CSRF_TRUSTED_ORIGINS"))
 if PUBLIC_BASE_URL:

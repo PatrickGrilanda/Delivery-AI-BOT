@@ -139,14 +139,18 @@ class DjangoOrderRepository:
         except Order.DoesNotExist:
             return None
 
-    def create(self, customer_id: int, items: list[dict]) -> OrderDTO:
+    def create(self, customer_id: int, items: list[dict], delivery_type: str = "delivery", address: str = "") -> OrderDTO:
         from django.db import transaction
         from core.models import Customer, Product
         from orders.models import Order, OrderItem
 
         with transaction.atomic():
             customer = Customer.objects.get(pk=customer_id)
-            order = Order.objects.create(customer=customer)
+            order = Order.objects.create(
+                customer=customer,
+                delivery_type=delivery_type,
+                address=address,
+            )
 
             total = Decimal("0")
             for item_data in items:

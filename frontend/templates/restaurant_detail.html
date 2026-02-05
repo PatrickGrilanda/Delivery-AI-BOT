@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}Restaurante - Delivery AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Back Button -->
+  <a href="/restaurants" class="btn btn-link text-decoration-none mb-3 ps-0">
+    ← Voltar para restaurantes
+  </a>
+
+  <!-- Restaurant Header -->
+  <div class="card mb-4" id="restaurantHeader">
+    <div class="restaurant-header-img">
+      <span id="headerIcon">🍽️</span>
+    </div>
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <h1 class="fw-bold mb-1" id="restaurantName">Carregando...</h1>
+          <p class="text-muted mb-0" id="restaurantCategory"></p>
+        </div>
+        <span class="badge-open" id="restaurantStatus">Aberto</span>
+      </div>
+      <p class="mb-3" id="restaurantDescription"></p>
+      <div class="restaurant-stats">
+        <div class="stat">
+          <span class="stat-value" id="restaurantRating">0.0</span>
+          <span class="stat-label">Avaliação</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="restaurantTime">45 min</span>
+          <span class="stat-label">Entrega</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="restaurantFee">R$ 5,00</span>
+          <span class="stat-label">Taxa</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="restaurantMin">R$ 20,00</span>
+          <span class="stat-label">Mín.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu Section -->
+  <h2 class="fw-bold mb-3">Cardápio</h2>
+  <div id="menuSection">
+    <div class="text-center py-5" id="loadingMenu">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Carregando...</span>
+      </div>
+      <p class="mt-2 text-muted">Carregando cardápio...</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .restaurant-header-img {
+    height: 200px;
+    background: linear-gradient(135deg, var(--primary) 0%, #ff6b6b 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 6rem;
+  }
+  .restaurant-stats {
+    display: flex;
+    gap: 24px;
+    padding: 16px 0;
+    border-top: 1px solid var(--border);
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .stat-value {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text);
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-light);
+  }
+  .badge-open {
+    background: #dcfce7;
+    color: #16a34a;
+    font-size: 0.85rem;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .badge-closed {
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 0.85rem;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .menu-item {
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    transition: all 0.2s;
+    background: white;
+  }
+  .menu-item:hover {
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(234, 29, 44, 0.1);
+  }
+  .menu-item-img {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    flex-shrink: 0;
+  }
+  .menu-item-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .menu-item-name {
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+  .menu-item-desc {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    margin-bottom: 8px;
+    flex: 1;
+  }
+  .menu-item-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .menu-item-price {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--success);
+  }
+  @media (max-width: 576px) {
+    .menu-item {
+      flex-direction: column;
+    }
+    .menu-item-img {
+      width: 100%;
+      height: 140px;
+    }
+    .restaurant-stats {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  }
+</style>
+
+<script>
+const slug = '{{ restaurant_slug }}';
+let restaurant = null;
+let products = [];
+
+console.log('Slug do restaurante:', slug);
+
+async function init() {
+  if (!slug) {
+    document.getElementById('restaurantName').textContent = 'Restaurante não especificado';
+    document.getElementById('loadingMenu').innerHTML = '<p class="text-danger">Slug do restaurante não encontrado</p>';
+    return;
+  }
+  await loadRestaurant();
+}
+
+async function loadRestaurant() {
+  try {
+    console.log('Carregando restaurante:', slug);
+    const res = await fetch(`/api/restaurants/${slug}/`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    restaurant = await res.json();
+    console.log('Restaurante carregado:', restaurant);
+    renderRestaurantHeader();
+    await loadMenu();
+  } catch (err) {
+    console.error('Erro ao carregar restaurante:', err);
+    document.getElementById('restaurantName').textContent = 'Restaurante não encontrado';
+    document.getElementById('loadingMenu').innerHTML = `<p class="text-danger">Erro ao carregar restaurante: ${err.message}</p>`;
+  }
+}
+
+function renderRestaurantHeader() {
+  document.getElementById('headerIcon').textContent = restaurant.category?.icon || '🍽️';
+  document.getElementById('restaurantName').textContent = restaurant.name;
+  document.getElementById('restaurantCategory').textContent = `${restaurant.category?.icon || ''} ${restaurant.category?.name || 'Restaurante'}`;
+  document.getElementById('restaurantDescription').textContent = restaurant.description || '';
+
+  const statusEl = document.getElementById('restaurantStatus');
+  statusEl.textContent = restaurant.is_open ? 'Aberto' : 'Fechado';
+  statusEl.className = restaurant.is_open ? 'badge-open' : 'badge-closed';
+
+  document.getElementById('restaurantRating').innerHTML = `⭐ ${parseFloat(restaurant.rating).toFixed(1)}`;
+  document.getElementById('restaurantTime').textContent = `${restaurant.avg_delivery_time || 45} min`;
+  document.getElementById('restaurantFee').textContent = `R$ ${parseFloat(restaurant.delivery_fee).toFixed(2).replace('.', ',')}`;
+  document.getElementById('restaurantMin').textContent = `R$ ${parseFloat(restaurant.min_order_value).toFixed(2).replace('.', ',')}`;
+}
+
+async function loadMenu() {
+  try {
+    console.log('Carregando cardápio...');
+    const res = await fetch(`/api/restaurants/${slug}/menu/`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    products = await res.json();
+    console.log('Produtos carregados:', products.length);
+    document.getElementById('loadingMenu').classList.add('d-none');
+    renderMenu();
+  } catch (err) {
+    console.error('Erro ao carregar cardápio:', err);
+    document.getElementById('loadingMenu').innerHTML = `<p class="text-danger">Erro ao carregar cardápio: ${err.message}</p>`;
+  }
+}
+
+function renderMenu() {
+  const menuSection = document.getElementById('menuSection');
+
+  if (products.length === 0) {
+    menuSection.innerHTML = `
+      <div class="text-center py-5">
+        <div style="font-size: 3rem;">📋</div>
+        <h5>Cardápio vazio</h5>
+        <p class="text-muted">Este restaurante ainda não adicionou produtos</p>
+      </div>
+    `;
+    return;
+  }
+
+  menuSection.innerHTML = products.map(p => `
+    <div class="menu-item">
+      <div class="menu-item-img">${getProductEmoji(p.name)}</div>
+      <div class="menu-item-content">
+        <div class="menu-item-name">${p.name}</div>
+        <div class="menu-item-desc">${p.short_description || 'Delicioso!'}</div>
+        <div class="menu-item-footer">
+          <span class="menu-item-price">R$ ${parseFloat(p.price).toFixed(2).replace('.', ',')}</span>
+          <button class="btn btn-primary btn-sm" onclick="addToCart(${p.id}, '${escapeQuotes(p.name)}', ${p.price})">
+            + Adicionar
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function getProductEmoji(name) {
+  const lower = name.toLowerCase();
+  if (lower.includes('pizza')) return '🍕';
+  if (lower.includes('burger') || lower.includes('hambur')) return '🍔';
+  if (lower.includes('sushi') || lower.includes('sashimi')) return '🍣';
+  if (lower.includes('salada')) return '🥗';
+  if (lower.includes('açaí') || lower.includes('acai')) return '🫐';
+  if (lower.includes('taco')) return '🌮';
+  if (lower.includes('burrito')) return '🌯';
+  if (lower.includes('refri') || lower.includes('coca') || lower.includes('guarana')) return '🥤';
+  if (lower.includes('suco')) return '🧃';
+  if (lower.includes('água') || lower.includes('agua')) return '💧';
+  if (lower.includes('café') || lower.includes('cafe') || lower.includes('cappuccino')) return '☕';
+  if (lower.includes('bolo') || lower.includes('torta') || lower.includes('cheese')) return '🍰';
+  if (lower.includes('brownie') || lower.includes('choco')) return '🍫';
+  if (lower.includes('sorvete') || lower.includes('sundae')) return '🍨';
+  if (lower.includes('shake') || lower.includes('milk')) return '🥛';
+  if (lower.includes('batata') || lower.includes('frita')) return '🍟';
+  if (lower.includes('frango')) return '🍗';
+  if (lower.includes('carne') || lower.includes('picanha') || lower.includes('bife')) return '🥩';
+  if (lower.includes('peixe')) return '🐟';
+  if (lower.includes('temaki') || lower.includes('roll') || lower.includes('combo')) return '🍱';
+  if (lower.includes('yakisoba') || lower.includes('missoshiru')) return '🍜';
+  return '🍽️';
+}
+
+function escapeQuotes(str) {
+  return str.replace(/'/g, "\\'").replace(/"/g, '\\"');
+}
+
+function addToCart(productId, productName, price) {
+  let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+  const existingIndex = cart.findIndex(item => item.product_id === productId);
+
+  if (existingIndex >= 0) {
+    cart[existingIndex].quantity += 1;
+  } else {
+    cart.push({
+      product_id: productId,
+      name: productName,
+      price: price,
+      quantity: 1,
+      restaurant_id: restaurant.id,
+      restaurant_name: restaurant.name
+    });
+  }
+
+  localStorage.setItem('cart', JSON.stringify(cart));
+  updateCartCount();
+  showToast(`${productName} adicionado ao carrinho!`);
+}
+
+// Inicializar
+init();
+</script>
+{% endblock %}

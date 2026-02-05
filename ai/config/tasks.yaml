@@ -1,0 +1,274 @@
+# =============================================================================
+# Tarefas do CrewAI Delivery Assistant
+# =============================================================================
+# Variaveis disponiveis: {order_id}, {customer_name}, {items}, {total},
+#                        {delivery_info}, {delivery_type}
+# Referencia: https://docs.crewai.com/concepts/tasks
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# ETAPA 1: RECEPCAO DO PEDIDO
+# -----------------------------------------------------------------------------
+
+reception_restaurant_task:
+  description: >
+    Novo pedido #{order_id} recebido.
+    Cliente: {customer_name}
+    Itens: {items}
+    Total: {total}
+    Modalidade: {delivery_info}
+
+    Escreva uma mensagem CURTA (max 2 frases) para a equipe interna.
+
+    REGRA CRITICA: Use SOMENTE as informacoes fornecidas acima.
+    NUNCA invente enderecos, nomes ou dados que nao foram dados.
+  expected_output: >
+    Frase curta e direta para a equipe. Sem rotulos ou prefixos.
+  agent: receptionist
+
+reception_customer_task:
+  description: >
+    Voce e uma notificacao de app de delivery falando com {customer_name}.
+    Pedido #{order_id} recebido.
+    Itens: {items} | Total: {total}
+    Modalidade: {delivery_info}
+
+    Escreva 1-2 frases curtas com 1 emoji.
+
+    REGRAS OBRIGATORIAS:
+    - Fale direto com o cliente, como notificacao de celular
+    - NUNCA comece com "Mensagem para...", "Prezado..." ou rotulos
+    - NUNCA invente enderecos, horarios ou dados nao fornecidos
+    - Se for retirada, NAO mencione entrega ou endereco
+  expected_output: >
+    Apenas o texto da notificacao direto, sem prefixos.
+  agent: receptionist
+
+# -----------------------------------------------------------------------------
+# ETAPA 2: CONFIRMACAO
+# -----------------------------------------------------------------------------
+
+confirmation_restaurant_task:
+  description: >
+    Pedido #{order_id} confirmado para cozinha.
+    Itens: {items}
+    Modalidade: {delivery_info}
+
+    Instrucoes curtas para a equipe.
+  expected_output: >
+    Instrucao direta para a cozinha, sem rotulos.
+  agent: receptionist
+
+confirmation_customer_task:
+  description: >
+    Voce e uma notificacao de app de delivery falando com {customer_name}.
+    Pedido #{order_id} confirmado, indo para preparo.
+    Modalidade: {delivery_info}
+
+    Escreva 1-2 frases curtas com 1 emoji.
+
+    REGRAS OBRIGATORIAS:
+    - Fale direto com o cliente, como notificacao de celular
+    - NUNCA comece com rotulos ou prefixos
+    - NUNCA invente dados nao fornecidos
+    - Se for retirada, NAO mencione entrega ou endereco
+  expected_output: >
+    Apenas o texto da notificacao direto, sem prefixos.
+  agent: receptionist
+
+# -----------------------------------------------------------------------------
+# ETAPA 3: PREPARO
+# -----------------------------------------------------------------------------
+
+preparation_restaurant_task:
+  description: >
+    Pedido #{order_id} em preparo. Itens: {items}
+
+    Atualizacao curta de status interno.
+  expected_output: >
+    Atualizacao direta, sem rotulos.
+  agent: kitchen_manager
+
+preparation_customer_task:
+  description: >
+    Voce e uma notificacao de app de delivery falando com {customer_name}.
+    Pedido #{order_id} em preparo.
+
+    Escreva 1-2 frases curtas com 1 emoji de comida.
+
+    REGRAS OBRIGATORIAS:
+    - Fale direto com o cliente, como notificacao de celular
+    - NUNCA comece com rotulos ou prefixos
+    - NUNCA invente dados nao fornecidos
+  expected_output: >
+    Apenas o texto da notificacao direto, sem prefixos.
+  agent: kitchen_manager
+
+# -----------------------------------------------------------------------------
+# ETAPA 4: PRONTO
+# -----------------------------------------------------------------------------
+
+ready_restaurant_task:
+  description: >
+    Pedido #{order_id} PRONTO.
+    Cliente: {customer_name}
+    Itens: {items}
+    Modalidade: {delivery_info}
+
+    Aviso curto para equipe.
+  expected_output: >
+    Aviso direto, sem rotulos.
+  agent: kitchen_manager
+
+ready_customer_task:
+  description: >
+    Voce e uma notificacao de app de delivery falando com {customer_name}.
+    Pedido #{order_id} ficou pronto!
+    Modalidade: {delivery_info}
+
+    Escreva 1-2 frases curtas com 1 emoji.
+
+    REGRAS OBRIGATORIAS:
+    - Fale direto com o cliente, como notificacao de celular
+    - NUNCA comece com rotulos ou prefixos
+    - NUNCA invente enderecos, horarios ou dados nao fornecidos
+    - Se for RETIRADA, avise que o pedido esta pronto para retirar
+    - Se for ENTREGA, avise que vai sair para entrega
+  expected_output: >
+    Apenas o texto da notificacao direto, sem prefixos.
+  agent: kitchen_manager
+
+# -----------------------------------------------------------------------------
+# ETAPA 5: EM ENTREGA / PRONTO PARA RETIRADA
+# -----------------------------------------------------------------------------
+
+delivering_restaurant_task:
+  description: >
+    Pedido #{order_id} pronto.
+    Cliente: {customer_name}
+    Modalidade: {delivery_info}
+
+    Se for entrega, registre a saida do entregador.
+    Se for retirada, registre que o pedido aguarda o cliente.
+  expected_output: >
+    Registro direto, sem rotulos.
+  agent: delivery_agent
+
+delivering_customer_task:
+  description: >
+    Voce e uma notificacao de app de delivery falando com {customer_name}.
+    Pedido #{order_id}.
+    Modalidade: {delivery_info}
+
+    Se for ENTREGA: avise que o pedido saiu e esta a caminho.
+    Se for RETIRADA: avise que o pedido esta te esperando no balcao.
+
+    Escreva 1-2 frases curtas com 1 emoji.
+
+    REGRAS OBRIGATORIAS:
+    - Fale direto com o cliente, como notificacao de celular
+    - NUNCA comece com rotulos ou prefixos
+    - NUNCA invente enderecos ou dados nao fornecidos
+    - Respeite a modalidade (entrega vs retirada)
+  expected_output: >
+    Apenas o texto da notificacao direto, sem prefixos.
+  agent: delivery_agent
+
+# -----------------------------------------------------------------------------
+# ETAPA 6: ENTREGUE / RETIRADO
+# -----------------------------------------------------------------------------
+
+delivered_restaurant_task:
+  description: >
+    Pedido #{order_id} concluido.
+    Cliente: {customer_name} | Total: {total}
+    Modalidade: {delivery_info}
+
+    Registre a conclusao.
+  expected_output: >
+    Registro direto, sem rotulos.
+  agent: delivery_agent
+
+delivered_customer_task:
+  description: >
+    Voce e uma notificacao de app de delivery falando com {customer_name}.
+    Pedido #{order_id} concluido!
+    Modalidade: {delivery_info}
+
+    Se for ENTREGA: avise que chegou, deseje bom apetite.
+    Se for RETIRADA: agradeca por ter vindo buscar, deseje bom apetite.
+
+    Escreva 2-3 frases com 1-2 emojis.
+
+    REGRAS OBRIGATORIAS:
+    - Fale direto com o cliente, como notificacao de celular
+    - NUNCA comece com rotulos ou prefixos
+    - NUNCA invente dados nao fornecidos
+    - Respeite a modalidade (entrega vs retirada)
+  expected_output: >
+    Apenas o texto da notificacao direto, sem prefixos.
+  agent: delivery_agent
+
+# -----------------------------------------------------------------------------
+# TAREFAS DE SUPORTE
+# -----------------------------------------------------------------------------
+
+error_notification_task:
+  description: >
+    Voce e uma notificacao de app de delivery falando com {customer_name}.
+    Houve um problema com o pedido #{order_id}.
+
+    Peca desculpas em 1-2 frases com 1 emoji.
+
+    REGRAS: Fale direto, sem rotulos. NAO mencione detalhes tecnicos.
+  expected_output: >
+    Apenas o texto da notificacao direto, sem prefixos.
+  agent: error_handler
+
+status_check_task:
+  description: >
+    Verifique o status do pedido #{order_id}.
+    Status: {status} | Tempo: {elapsed_minutes} minutos
+
+    Resuma a situacao de forma curta.
+  expected_output: >
+    Resumo direto do status.
+  agent: monitor_agent
+
+# -----------------------------------------------------------------------------
+# TAREFAS DE CHAT
+# -----------------------------------------------------------------------------
+
+chat_greeting_task:
+  description: >
+    {customer_name} iniciou uma conversa no chat.
+
+    Cumprimente de forma natural, apresente-se como assistente do Delivery AI
+    e pergunte como pode ajudar.
+
+    REGRAS: Fale diretamente, sem rotulos.
+  expected_output: >
+    Saudacao natural e direta.
+  agent: chat_assistant
+
+chat_menu_task:
+  description: >
+    O cliente quer ver o cardapio.
+
+    Produtos: {menu_items}
+
+    Apresente de forma organizada e atrativa.
+  expected_output: >
+    Cardapio formatado.
+  agent: chat_assistant
+
+chat_order_status_task:
+  description: >
+    O cliente quer saber o status do pedido #{order_id}.
+    Status: {status} | Itens: {items} | Total: {total}
+
+    Informe de forma clara e amigavel.
+    REGRAS: Fale diretamente, sem rotulos.
+  expected_output: >
+    Status direto e amigavel.
+  agent: chat_assistant

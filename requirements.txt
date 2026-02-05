@@ -2,5 +2,6 @@ Django>=5.0,<6.0
 djangorestframework>=3.14,<4.0
 django-cors-headers>=4.3,<5.0
 python-dotenv>=1.0,<2.0
-crewai
+crewai[tools]>=0.80.0
 openai
+pyyaml>=6.0

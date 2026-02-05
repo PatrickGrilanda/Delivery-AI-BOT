@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Restaurantes - Delivery AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Header -->
+  <div class="mb-4">
+    <h1 class="fw-bold mb-2">Restaurantes</h1>
+    <p class="text-muted">Escolha seu restaurante favorito e peça agora!</p>
+  </div>
+
+  <!-- Categories Filter -->
+  <div class="mb-4">
+    <div class="d-flex flex-wrap gap-2" id="categoriesFilter">
+      <span class="badge-category active" onclick="selectCategory(this, '')">Todos</span>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-box mb-4">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="M21 21l-4.35-4.35"></path>
+    </svg>
+    <input type="text" id="searchInput" placeholder="Buscar restaurantes..." oninput="filterRestaurants()">
+  </div>
+
+  <!-- Restaurants Grid -->
+  <div class="row g-4" id="restaurantsGrid">
+  </div>
+
+  <!-- Loading State -->
+  <div class="text-center py-5" id="loadingState">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Carregando...</span>
+    </div>
+    <p class="mt-2 text-muted">Carregando restaurantes...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div class="text-center py-5 d-none" id="emptyState">
+    <div class="mb-3" style="font-size: 3rem;">🔍</div>
+    <h5>Nenhum restaurante encontrado</h5>
+    <p class="text-muted">Tente buscar por outro termo ou categoria</p>
+  </div>
+</div>
+
+<style>
+  .restaurant-card {
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .restaurant-card:hover {
+    transform: translateY(-4px);
+  }
+  .restaurant-img {
+    height: 160px;
+    background: linear-gradient(135deg, var(--primary) 0%, #ff6b6b 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+  }
+  .restaurant-rating {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #f59e0b;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .restaurant-info {
+    display: flex;
+    gap: 12px;
+    font-size: 0.85rem;
+    color: var(--text-light);
+  }
+  .restaurant-info span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .badge-open {
+    background: #dcfce7;
+    color: #16a34a;
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .badge-closed {
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .category-icon {
+    font-size: 1.2rem;
+  }
+</style>
+
+<script>
+let allRestaurants = [];
+let allCategories = [];
+let selectedCategory = '';
+
+async function init() {
+  console.log('Iniciando carregamento...');
+  await loadCategories();
+  await loadRestaurants();
+}
+
+async function loadCategories() {
+  try {
+    console.log('Carregando categorias...');
+    const res = await fetch('/api/restaurants/categories/');
+    if (!res.ok) throw new Error('Erro ao carregar categorias');
+    const data = await res.json();
+    allCategories = data;
+    console.log('Categorias carregadas:', data.length);
+    renderCategories();
+  } catch (err) {
+    console.error('Erro ao carregar categorias:', err);
+  }
+}
+
+function renderCategories() {
+  const container = document.getElementById('categoriesFilter');
+  let html = '<span class="badge-category active" onclick="selectCategory(this, \'\')">Todos</span>';
+
+  allCategories.forEach(cat => {
+    html += `<span class="badge-category" onclick="selectCategory(this, '${cat.slug}')">
+      <span class="category-icon">${cat.icon}</span> ${cat.name}
+    </span>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function selectCategory(el, category) {
+  document.querySelectorAll('.badge-category').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedCategory = category;
+  filterRestaurants();
+}
+
+async function loadRestaurants() {
+  try {
+    console.log('Carregando restaurantes...');
+    const res = await fetch('/api/restaurants/');
+    if (!res.ok) throw new Error('Erro ao carregar restaurantes');
+    const data = await res.json();
+    allRestaurants = data;
+    console.log('Restaurantes carregados:', data.length);
+    document.getElementById('loadingState').classList.add('d-none');
+    renderRestaurants(data);
+  } catch (err) {
+    console.error('Erro ao carregar restaurantes:', err);
+    document.getElementById('loadingState').innerHTML = '<p class="text-danger">Erro ao carregar restaurantes. Verifique o console.</p>';
+  }
+}
+
+function filterRestaurants() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = allRestaurants;
+
+  if (selectedCategory) {
+    const categoryName = allCategories.find(c => c.slug === selectedCategory)?.name?.toLowerCase();
+    filtered = filtered.filter(r => r.category_name?.toLowerCase() === categoryName);
+  }
+
+  if (search) {
+    filtered = filtered.filter(r =>
+      r.name.toLowerCase().includes(search) ||
+      (r.description && r.description.toLowerCase().includes(search))
+    );
+  }
+
+  renderRestaurants(filtered);
+}
+
+function renderRestaurants(restaurants) {
+  const container = document.getElementById('restaurantsGrid');
+  const emptyState = document.getElementById('emptyState');
+
+  if (restaurants.length === 0) {
+    container.innerHTML = '';
+    emptyState.classList.remove('d-none');
+    return;
+  }
+
+  emptyState.classList.add('d-none');
+
+  container.innerHTML = restaurants.map(r => `
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card restaurant-card" onclick="window.location.href='/restaurants/${r.slug}'">
+        <div class="restaurant-img">
+          ${r.category_icon || '🍽️'}
+        </div>
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h5 class="card-title mb-0 fw-bold">${r.name}</h5>
+            <span class="${r.is_open ? 'badge-open' : 'badge-closed'}">
+              ${r.is_open ? 'Aberto' : 'Fechado'}
+            </span>
+          </div>
+          <p class="card-text text-muted small mb-2">${r.description || 'Restaurante parceiro'}</p>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="restaurant-rating">
+              ⭐ ${parseFloat(r.rating).toFixed(1)}
+              <span class="text-muted fw-normal">(${r.total_reviews || 0})</span>
+            </span>
+            <span class="badge-category" style="cursor: default; font-size: 0.75rem;">
+              ${r.category_icon || ''} ${r.category_name || 'Variado'}
+            </span>
+          </div>
+          <div class="restaurant-info">
+            <span>🕐 ${r.avg_delivery_time || 45} min</span>
+            <span>💰 R$ ${parseFloat(r.delivery_fee).toFixed(2).replace('.', ',')}</span>
+            <span>📦 Min R$ ${parseFloat(r.min_order_value).toFixed(2).replace('.', ',')}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Inicializar
+init();
+</script>
+{% endblock %}

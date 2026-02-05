@@ -1,213 +1,240 @@
-# Delivery AI - Assistente Inteligente de Delivery
+# CrewAI Delivery Assistant - Estudo de Caso Completo
 
-Um sistema de delivery completo que utiliza **Inteligência Artificial** para automatizar todo o fluxo de pedidos, desde o atendimento ao cliente até a entrega final.
+Sistema de delivery inteligente que utiliza **CrewAI** para automatizar todo o fluxo de pedidos. Este projeto é um **showcase completo** das funcionalidades avançadas do CrewAI.
 
-## O Que Este Projeto Faz?
+## Features Implementadas
 
-Imagine um restaurante onde **agentes de IA** trabalham como funcionários reais:
+| Feature | Status | Descrição |
+|---------|--------|-----------|
+| Configuração YAML | ✅ | Agentes e tarefas definidos em YAML |
+| Knowledge Sources | ✅ | Cardápio, políticas e FAQ como base de conhecimento |
+| Memory | ✅ | Short/Long-term memory para contexto |
+| Planning | ✅ | AgentPlanner para melhor coordenação |
+| Flows com Decoradores | ✅ | @start, @listen, @router |
+| Notificações SSE | ✅ | Tempo real para cliente e equipe |
+| Arquitetura SOLID | ✅ | Clean Architecture com DI |
 
-- **Recepcionista**: Recebe os pedidos e confirma com o cliente
-- **Chef da Cozinha**: Prepara os pedidos e avisa quando está pronto
-- **Entregador**: Realiza a entrega e confirma com o cliente
-
-Cada agente é uma IA que **pensa e escreve suas próprias mensagens**, tornando cada interação única e natural.
-
-## Como Funciona?
-
-### O Fluxo do Pedido
-
-```
-Cliente faz pedido → Recepcionista recebe → Cozinha prepara → Entregador entrega
-     ↓                      ↓                     ↓                    ↓
-  [Chat IA]           [Notificação]         [Notificação]        [Notificação]
-```
-
-### Passo a Passo
-
-1. **Cliente Conversa no Chat**
-   - O cliente abre o chat e diz o que quer pedir
-   - Uma IA interpreta o pedido e cria automaticamente
-
-2. **Recepcionista IA Recebe**
-   - Gera mensagem personalizada confirmando o pedido
-   - Notifica a equipe do restaurante
-
-3. **Cozinha IA Prepara**
-   - Informa quando iniciou o preparo
-   - Avisa quando o pedido está pronto
-
-4. **Entregador IA Entrega**
-   - Notifica que saiu para entrega
-   - Confirma quando foi entregue
-
-**Todas as mensagens são geradas pela IA em tempo real!**
-
-## Por Que Usar IA Para Isso?
-
-| Sem IA | Com IA |
-|--------|--------|
-| Mensagens genéricas e repetitivas | Mensagens únicas e personalizadas |
-| Atendimento limitado ao horário | Atendimento 24/7 automatizado |
-| Precisa de equipe grande | Escala sem aumentar equipe |
-| Respostas padronizadas | Conversa natural com o cliente |
-
-## Arquitetura do Sistema
+## Arquitetura
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                        FRONTEND                              │
-│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────────────┐ │
-│  │ Cardápio│  │Carrinho │  │Checkout │  │  Acompanhamento │ │
-│  └─────────┘  └─────────┘  └─────────┘  └─────────────────┘ │
-│                         │                        ↑           │
-│                    ┌────┴────┐              [SSE Events]     │
-│                    │  Chat   │                   │           │
-│                    │   IA    │                   │           │
-│                    └────┬────┘                   │           │
-└─────────────────────────┼───────────────────────┼───────────┘
-                          │                       │
-┌─────────────────────────┼───────────────────────┼───────────┐
-│                      BACKEND (Django)                        │
-│                          │                       │           │
-│  ┌───────────────────────┴───────────────────────┴────────┐ │
-│  │                     CrewAI Engine                       │ │
-│  │  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐    │ │
-│  │  │ Recepcionista│ │    Chef      │ │  Entregador  │    │ │
-│  │  │     Agent    │ │    Agent     │ │    Agent     │    │ │
-│  │  └──────────────┘ └──────────────┘ └──────────────┘    │ │
-│  └────────────────────────────────────────────────────────┘ │
-│                          │                                   │
-│  ┌───────────────────────┴────────────────────────────────┐ │
-│  │                    LLM (OpenAI)                         │ │
-│  │         Gera as mensagens personalizadas                │ │
-│  └─────────────────────────────────────────────────────────┘ │
-└──────────────────────────────────────────────────────────────┘
+crewai-delivery-assistant/
+├── ai/
+│   ├── config/                    # Configurações YAML
+│   │   ├── agents.yaml            # Definição de agentes
+│   │   ├── tasks.yaml             # Definição de tarefas
+│   │   └── knowledge/             # Base de conhecimento
+│   │       ├── cardapio.md        # Menu completo
+│   │       ├── politicas.md       # Políticas do restaurante
+│   │       └── faq.md             # Perguntas frequentes
+│   │
+│   ├── crews/                     # Crews com @CrewBase
+│   │   ├── delivery_crew.py       # Crew principal
+│   │   └── chat_crew.py           # Crew de atendimento
+│   │
+│   ├── flows/                     # Flows com decoradores
+│   │   ├── delivery_flow.py       # Flow principal @start/@listen
+│   │   └── order_event_flow.py    # Flow de eventos
+│   │
+│   └── services/                  # Serviços de orquestração
+│       └── workflow_service.py    # Integração com Django
+│
+├── domain/                        # Camada de domínio (SOLID)
+│   ├── chat/                      # Serviço de chat
+│   ├── ai/workflow/               # Orquestrador de workflow
+│   └── protocols/                 # Interfaces/contratos
+│
+└── infrastructure/                # Implementações concretas
+    ├── django/                    # Repositórios Django
+    ├── crewai/                    # Factories CrewAI
+    └── sse/                       # Notificações SSE
 ```
 
-## Tecnologias Utilizadas
+## Fluxo do Pedido
 
-### Backend
-- **Django** - Framework web Python robusto e maduro
-- **Django REST Framework** - API REST para comunicação com frontend
-- **CrewAI** - Framework para criar agentes de IA colaborativos
-- **OpenAI API** - Modelo de linguagem que "pensa" e gera as mensagens
+```
+1. RECEPÇÃO     →  2. CONFIRMAÇÃO  →  3. PREPARO
+   [Recepcionista]    [Recepcionista]    [Chef]
+        ↓                  ↓                ↓
+   📋 Recebido        ✅ Confirmado     👨‍🍳 Preparando
 
-### Frontend
-- **HTML/CSS/JavaScript** - Interface web responsiva
-- **Bootstrap 5** - Design moderno e componentes prontos
-- **Server-Sent Events (SSE)** - Notificações em tempo real
+4. PRONTO       →  5. ENTREGA      →  6. ENTREGUE
+   [Chef]             [Entregador]      [Entregador]
+      ↓                   ↓                  ↓
+   🍽️ Pronto          🚴 A caminho      🎉 Entregue!
+```
 
-### Infraestrutura
-- **Docker** - Containerização para fácil deploy
-- **SQLite** - Banco de dados (pode ser trocado por PostgreSQL)
-
-## Como Rodar o Projeto
+## Como Rodar
 
 ### Pré-requisitos
-- Docker instalado
+- Python 3.11+
+- Docker (opcional)
 - Chave da API OpenAI
 
-### Configuração
+### Instalação
 
-1. Clone o repositório:
 ```bash
+# Clone o repositório
 git clone https://github.com/seu-usuario/crewai-delivery-assistant.git
 cd crewai-delivery-assistant
-```
 
-2. Configure as variáveis de ambiente:
-```bash
+# Crie ambiente virtual
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+# ou: venv\Scripts\activate  # Windows
+
+# Instale dependências
+pip install -r requirements.txt
+
+# Configure variáveis de ambiente
 cp .env.example .env
+# Edite .env com sua OPENAI_API_KEY
+
+# Execute migrações
+python manage.py migrate
+
+# Popule dados iniciais
+python manage.py seed_products
+
+# Inicie o servidor
+python manage.py runserver 9700
 ```
 
-3. Edite o arquivo `.env` com suas configurações (veja detalhes abaixo)
+### Com Docker
 
-4. Inicie o projeto:
 ```bash
 make up
 ```
 
-5. Acesse no navegador:
-```
-http://localhost:9700
-```
+Acesse: http://localhost:9700
 
-### Variáveis de Ambiente (.env)
+## Variáveis de Ambiente
 
 | Variável | Obrigatória | Descrição |
 |----------|-------------|-----------|
-| `SECRET_KEY` | Sim | Chave secreta do Django para segurança |
-| `DEBUG` | Não | Modo debug (`true` para desenvolvimento) |
-| `ALLOWED_HOSTS` | Não | Hosts permitidos (use `*` para desenvolvimento) |
-| `OPENAI_API_KEY` | **Sim** | Sua chave da API OpenAI |
-| `LLM_PROVIDER` | Não | Provider do LLM (`openai` por padrão) |
-| `DEFAULT_CHAT_MODEL` | Não | Modelo para chat (`gpt-4o-mini` por padrão) |
-| `DEFAULT_FLOW_MODEL` | Não | Modelo para workflow (`gpt-4o-mini` por padrão) |
-| `PUBLIC_BASE_URL` | Não | URL base pública (deixe vazio para localhost) |
-| `SQLITE_PATH` | Não | Caminho do banco SQLite |
+| `SECRET_KEY` | Sim | Chave secreta Django |
+| `OPENAI_API_KEY` | **Sim** | Chave da API OpenAI |
+| `DEBUG` | Não | Modo debug (default: false) |
+| `DEFAULT_CHAT_MODEL` | Não | Modelo para chat (default: gpt-4o-mini) |
+| `DEFAULT_FLOW_MODEL` | Não | Modelo para workflow (default: gpt-4o-mini) |
 
-**Exemplo de `.env` mínimo:**
-```env
-SECRET_KEY=minha-chave-secreta-muito-segura
-DEBUG=true
-OPENAI_API_KEY=sk-sua-chave-openai-aqui
+## Exemplos de Uso
+
+### Chat com IA
+
+```bash
+curl -X POST http://localhost:9700/api/chat/ \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Quero uma pizza margherita"}'
 ```
 
-> **Importante**: A `OPENAI_API_KEY` é obrigatória para o funcionamento do chat e do workflow de pedidos. Você pode obter uma chave em [platform.openai.com](https://platform.openai.com/api-keys).
+### Iniciar Workflow
 
-### Comandos Disponíveis
-
-| Comando | Descrição |
-|---------|-----------|
-| `make up` | Inicia o projeto completo |
-| `make down` | Para os containers |
-| `make seed` | Popula o banco com produtos |
-| `make docker-logs` | Mostra logs em tempo real |
-
-## Estrutura do Projeto
-
-```
-crewai-delivery-assistant/
-├── ai/                    # Lógica de IA (CrewAI)
-│   ├── services/          # Workflow de processamento
-│   ├── crews/             # Definição dos agentes
-│   ├── tools/             # Ferramentas dos agentes
-│   └── prompts/           # Prompts dos agentes
-├── chat/                  # Chat com IA
-├── orders/                # Gestão de pedidos
-├── core/                  # Produtos e clientes
-├── frontend/              # Templates e interface
-├── backoffice/            # Configurações admin
-└── delivery_ai/           # Configurações Django
+```bash
+curl -X POST http://localhost:9700/api/delivery/workflow \
+  -H "Content-Type: application/json" \
+  -d '{"order_id": 1}'
 ```
 
-## O Que Você Vai Aprender
+### Acompanhar via SSE
 
-Este projeto é excelente para aprender sobre:
+```bash
+curl http://localhost:9700/api/delivery/sse/1/
+```
 
-1. **Agentes de IA** - Como criar IAs que colaboram entre si
-2. **CrewAI** - Framework moderno para orquestração de agentes
-3. **Integração LLM** - Como usar modelos de linguagem em aplicações reais
-4. **Server-Sent Events** - Notificações em tempo real
-5. **Django** - Desenvolvimento web com Python
-6. **Arquitetura de Software** - Como estruturar um projeto completo
+## Configuração YAML
 
-## Próximos Passos
+### agents.yaml
 
-- [ ] Adicionar mais agentes (atendente de reclamações, analista de dados)
-- [ ] Implementar histórico de conversas no chat
-- [ ] Adicionar painel administrativo com métricas
-- [ ] Suporte a múltiplos restaurantes
-- [ ] Integração com WhatsApp
+```yaml
+receptionist:
+  role: Recepcionista do Restaurante
+  goal: Receber pedidos com excelência
+  backstory: Você é o recepcionista experiente...
+  verbose: false
+
+kitchen_manager:
+  role: Chef e Gerente de Cozinha
+  goal: Coordenar preparo com qualidade
+  backstory: Você é o chef responsável...
+```
+
+### tasks.yaml
+
+```yaml
+reception_customer_task:
+  description: >
+    Confirme o pedido #{order_id} para {customer_name}.
+    Itens: {items}. Total: {total}
+  expected_output: Mensagem amigável de confirmação
+  agent: receptionist
+```
+
+## Knowledge Sources
+
+O sistema usa 3 fontes de conhecimento:
+
+1. **cardapio.md** - Menu completo com preços
+2. **politicas.md** - Regras de entrega, pagamento, cancelamento
+3. **faq.md** - Perguntas frequentes dos clientes
+
+Os agentes consultam essas fontes automaticamente para responder perguntas.
+
+## Memory
+
+Com `memory=True`, os agentes:
+- Lembram pedidos anteriores do cliente
+- Mantêm contexto entre interações
+- Consideram preferências em novos pedidos
+
+## Comandos Úteis
+
+```bash
+# Limpar memórias
+crewai reset-memories
+
+# Rodar testes
+python manage.py test
+
+# Ver logs detalhados
+DEBUG=true python manage.py runserver
+
+# Verificar status de pedido
+curl http://localhost:9700/api/orders/1/
+```
+
+## Tecnologias
+
+- **CrewAI** - Orquestração de agentes de IA
+- **Django** - Framework web Python
+- **Django REST Framework** - API REST
+- **OpenAI** - Modelos de linguagem (GPT-4o-mini)
+- **Server-Sent Events** - Notificações tempo real
+- **SQLite/PostgreSQL** - Banco de dados
+
+## Aprendizados
+
+### Boas Práticas CrewAI
+
+1. **Use YAML para configuração** - Facilita manutenção
+2. **Ative Memory** - Melhora contexto entre interações
+3. **Use Flows** - Orquestre workflows complexos
+4. **Knowledge Sources** - Dê contexto aos agentes
+
+### Armadilhas a Evitar
+
+1. **Crews muito grandes** - Prefira crews menores e focados
+2. **Sem Knowledge** - Agentes sem contexto geram respostas genéricas
+3. **Verbose=True em produção** - Gera muito log
+4. **Ignorar Planning** - Melhora coordenação em tarefas complexas
 
 ## Contribuindo
 
-Contribuições são bem-vindas! Sinta-se à vontade para abrir issues ou pull requests.
+Contribuições são bem-vindas! Abra issues ou PRs.
 
 ## Licença
 
-MIT License - sinta-se livre para usar este projeto como quiser.
+MIT License
 
 ---
 
-Desenvolvido com CrewAI + Django + OpenAI
+Desenvolvido com ❤️ usando CrewAI + Django + OpenAI

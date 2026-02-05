@@ -13,6 +13,8 @@ urlpatterns = [
     path("backoffice/ai", views.backoffice_ai_page, name="backoffice-ai"),
     path("pedidos", views.orders_page, name="pedidos"),
     path("pipeline", views.pipeline_page, name="pipeline"),
+    path("restaurants", views.restaurants_page, name="restaurants"),
+    path("restaurants/<slug:slug>", views.restaurant_detail_page, name="restaurant-detail"),
     # Redirect antigo para compatibilidade
     path("acompanhamento", views.pipeline_page, name="acompanhamento"),
 ]

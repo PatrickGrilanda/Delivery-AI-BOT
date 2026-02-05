@@ -11,7 +11,13 @@ class CustomerSerializer(serializers.ModelSerializer):
 
 
 class ProductSerializer(serializers.ModelSerializer):
+    restaurant_id = serializers.IntegerField(source='restaurant.id', read_only=True)
+    restaurant_name = serializers.CharField(source='restaurant.name', read_only=True)
+
     class Meta:
         model = Product
-        fields = ["id", "name", "short_description", "price", "is_available", "created_at"]
-        read_only_fields = ["id", "created_at"]
+        fields = [
+            "id", "name", "short_description", "price",
+            "is_available", "restaurant_id", "restaurant_name", "created_at"
+        ]
+        read_only_fields = ["id", "created_at", "restaurant_id", "restaurant_name"]

@@ -19,12 +19,16 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True)
+    restaurant_id = serializers.IntegerField(source='restaurant.id', read_only=True)
+    restaurant_name = serializers.CharField(source='restaurant.name', read_only=True)
 
     class Meta:
         model = Order
         fields = [
             "id",
             "customer",
+            "restaurant_id",
+            "restaurant_name",
             "status",
             "total",
             "eta_minutes",
@@ -33,7 +37,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "updated_at",
             "items",
         ]
-        read_only_fields = ["id", "total", "created_at", "updated_at", "eta_minutes", "risk_level"]
+        read_only_fields = ["id", "total", "created_at", "updated_at", "eta_minutes", "risk_level", "restaurant_id", "restaurant_name"]
 
     @transaction.atomic
     def create(self, validated_data):
